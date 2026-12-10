@@ -1,0 +1,213 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550,
+  "calculation": {
+    "repair_estimate_eur": 1850,
+    "deductible_eur": 300,
+    "eligible_amount_eur": 1550
+  },
+  "citations": [
+    "ev-form-incident-type",
+    "ev-form-incident-description",
+    "ev-form-incident-date",
+    "ev-form-policy-id",
+    "ev-policy-coverage",
+    "ev-policy-effective-from",
+    "ev-policy-effective-to",
+    "ev-form-estimate-amount",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "C-01",
+    "ev-policy-deductible",
+    "C-05"
+  ],
+  "clause_ids": [
+    "C-01",
+    "C-05"
+  ],
+  "sources": {
+    "ev-form-incident-type": {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/type",
+      "claim": "Declared incident type: collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "incident_type": "collision"
+      }
+    },
+    "ev-form-incident-description": {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/description",
+      "claim": "Incident description: Lateral impact while parking.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "description": "Lateral impact while parking."
+      }
+    },
+    "ev-form-incident-date": {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/date",
+      "claim": "Declared incident date: 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "incident_date": "2026-11-17"
+      }
+    },
+    "ev-form-policy-id": {
+      "evidence_id": "ev-form-policy-id",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/policy_id",
+      "claim": "Declared policy ID: POL-SYN-AUTO-001.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "policy_id": "POL-SYN-AUTO-001"
+      }
+    },
+    "ev-policy-coverage": {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/policies.json#/0/coverage",
+      "claim": "Policy coverage: collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ]
+      }
+    },
+    "ev-policy-effective-from": {
+      "evidence_id": "ev-policy-effective-from",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/policies.json#/0/effective_from",
+      "claim": "Policy start date: 2026-01-01.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "date": "2026-01-01"
+      }
+    },
+    "ev-policy-effective-to": {
+      "evidence_id": "ev-policy-effective-to",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/policies.json#/0/effective_to",
+      "claim": "Policy end date: 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "date": "2026-12-31"
+      }
+    },
+    "ev-form-estimate-amount": {
+      "evidence_id": "ev-form-estimate-amount",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/0/estimated_amount_eur",
+      "claim": "Form estimate (EUR): 1850.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "amount_eur": 1850
+      }
+    },
+    "ev-pdf-estimate-amount": {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "sample-claim/repair-estimate.txt#L5",
+      "claim": "Repair estimate (EUR): 1850.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "amount_eur": 1850
+      }
+    },
+    "ev-pdf-estimate-date": {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "sample-claim/repair-estimate.txt#L6",
+      "claim": "Repair estimate date: 2026-11-18.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "estimate_date": "2026-11-18"
+      }
+    },
+    "C-01": {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L3-L5",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    "ev-policy-deductible": {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/policies.json#/0/deductible_eur",
+      "claim": "Policy deductible (EUR): 300.",
+      "confidence": 1.0,
+      "attributes": {
+        "status": "ok",
+        "amount_eur": 300
+      }
+    },
+    "C-05": {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#L19-L21",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  },
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "explanation": "The declared collision on 2026-11-17 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount and chronology checks. Eligible amount is €1,550 from the €1,850 repair estimate less the €300 policy deductible, with a minimum of €0.",
+  "findings": [
+    {
+      "rule": "covered_collision",
+      "text": "The declared collision on 2026-11-17 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount and chronology checks.",
+      "citations": [
+        "ev-form-incident-type",
+        "ev-form-incident-description",
+        "ev-form-incident-date",
+        "ev-form-policy-id",
+        "ev-policy-coverage",
+        "ev-policy-effective-from",
+        "ev-policy-effective-to",
+        "ev-form-estimate-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01"
+      ]
+    },
+    {
+      "rule": "apply_deductible",
+      "text": "Eligible amount is €1,550 from the €1,850 repair estimate less the €300 policy deductible, with a minimum of €0.",
+      "citations": [
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "C-05"
+      ]
+    }
+  ]
+}
