@@ -13,7 +13,7 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
 6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
 7. Pour le rendu, pousser le code et les fichiers demandés sur la branche `BRANCH_Argonath` du fork de l’équipe.
-.8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
 
 ## Travail demande aux equipes
 
