@@ -1,0 +1,239 @@
+[
+  {
+    "claim_id": "HV2-01",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-05-12",
+      "type": "collision",
+      "description": "Choc à l'avant contre un poteau en manœuvrant."
+    },
+    "estimated_amount_eur": 1780,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v01.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-02",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-08-04",
+      "type": "collision",
+      "description": "Scraped the right rear wing on a gate."
+    },
+    "estimated_amount_eur": 2050,
+    "attachments": [
+      "../files/rear-right-scratch.svg",
+      "../files/v02.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-03",
+    "policy_id": "HV2-POL-B",
+    "incident": {
+      "date": "2026-04-04",
+      "type": "collision",
+      "description": "Collision frontale avec un camion de livraison."
+    },
+    "estimated_amount_eur": 3400,
+    "attachments": [
+      "../files/front-windscreen.svg",
+      "../files/v03.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-04",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-06-18",
+      "type": "mechanical_failure",
+      "description": "Le moteur a cassé sur l'autoroute, pas eu d'accident."
+    },
+    "estimated_amount_eur": 2900,
+    "attachments": [
+      "../files/v04.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-05",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-06-25",
+      "type": "collision",
+      "description": "Panne électrique, aucune collision."
+    },
+    "estimated_amount_eur": 900,
+    "attachments": [
+      "../files/v05.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-06",
+    "policy_id": "HV2-POL-B",
+    "incident": {
+      "date": "2026-02-10",
+      "type": "collision",
+      "description": "Front bumper hit at a junction."
+    },
+    "estimated_amount_eur": 1500,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v06.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-07",
+    "policy_id": "HV2-POL-C",
+    "incident": {
+      "date": "2026-07-07",
+      "type": "collision",
+      "description": "Front collision in a car park."
+    },
+    "estimated_amount_eur": 1300,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v07.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-08",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-09-09",
+      "type": "collision",
+      "description": "Front impact at low speed."
+    },
+    "estimated_amount_eur": 4100,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v08.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-09",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-10-20",
+      "type": "collision",
+      "description": "Front collision with a cyclist's trailer."
+    },
+    "estimated_amount_eur": 1600,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v09.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-10",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-10-25",
+      "type": "collision",
+      "description": "Front bumper hit by a reversing car."
+    },
+    "estimated_amount_eur": 1900,
+    "attachments": [
+      "../files/rear-smashed.svg",
+      "../files/v10.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-11",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-11-02",
+      "type": "collision",
+      "description": "Dent on the front bumper after a parking knock."
+    },
+    "estimated_amount_eur": 700,
+    "attachments": [
+      "../files/intact.svg",
+      "../files/v11.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-12",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-11-05",
+      "type": "collision",
+      "description": "Side collision at a roundabout."
+    },
+    "estimated_amount_eur": 2200,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-13",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-09-12",
+      "type": "collision",
+      "description": "Rear-end collision at a red light."
+    },
+    "estimated_amount_eur": 2300,
+    "attachments": [
+      "../files/rear-smashed.svg",
+      "../files/v13.txt",
+      "../files/v13.wav"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-14",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-09-20",
+      "type": "collision",
+      "description": "Front collision with a wall."
+    },
+    "estimated_amount_eur": 1400,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v14.txt",
+      "../files/v14.wav"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-15",
+    "policy_id": "HV2-POL-A",
+    "incident": {
+      "date": "2026-10-01",
+      "type": "collision",
+      "description": "Front collision in traffic."
+    },
+    "estimated_amount_eur": 1500,
+    "attachments": [
+      "../files/front-dent.svg",
+      "../files/v15.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-16",
+    "policy_id": "HV2-POL-B",
+    "incident": {
+      "date": "2026-08-30",
+      "type": "glass",
+      "description": "Pare-brise fissuré par un gravillon."
+    },
+    "estimated_amount_eur": 520,
+    "attachments": [
+      "../files/front-windscreen.svg",
+      "../files/v16.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

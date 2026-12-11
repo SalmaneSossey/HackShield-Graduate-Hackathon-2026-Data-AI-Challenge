@@ -1,0 +1,30 @@
+[
+  {
+    "policy_id": "HV2-POL-A",
+    "coverage": [
+      "collision_damage"
+    ],
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "deductible_eur": 250
+  },
+  {
+    "policy_id": "HV2-POL-B",
+    "coverage": [
+      "collision_damage",
+      "glass"
+    ],
+    "effective_from": "2026-03-01",
+    "effective_to": "2027-02-28",
+    "deductible_eur": 600
+  },
+  {
+    "policy_id": "HV2-POL-C",
+    "coverage": [
+      "theft"
+    ],
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "deductible_eur": 0
+  }
+]
