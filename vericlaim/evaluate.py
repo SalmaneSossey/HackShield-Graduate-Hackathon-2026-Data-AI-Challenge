@@ -87,6 +87,7 @@ def _run_case(label, data_root):
             and decision["fraud_risk"] == label["fraud_risk"]
             and set(label["required_citations"]).issubset(decision["clause_ids"])
             and (claim_id != "CLM-SYN-001" or decision["eligible_amount_eur"] == 1550)
+            and ("eligible_amount_eur" not in label or decision["eligible_amount_eur"] == label["eligible_amount_eur"])
             and not record["citation_audit"]["issues"]
             and all(check["passed"] for check in record["extraction_checks"])
         )
@@ -178,14 +179,14 @@ def _write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def evaluate(data_root, out):
+def evaluate(data_root, out, holdout=False):
     labels = read_json(data_root / ORACLE)
     if not labels:
         raise VeriClaimError("The evaluation oracle must contain labeled claims")
     runs = [_run_case(label, data_root) for label in labels]
     cases = [case for case, _ in runs]
     perturbations = []
-    for check_id in CHECKS:
+    for check_id in ([] if holdout else CHECKS):
         try:
             perturbations.append(run_check(check_id, data_root))
         except (VeriClaimError, OSError, AssertionError, KeyError, StopIteration) as exc:
@@ -193,8 +194,16 @@ def evaluate(data_root, out):
     command = [".venv/bin/python", "-m", "vericlaim", "evaluate", "--out", str(out)]
     if data_root.resolve() != DATA_ROOT:
         command.extend(["--data-root", str(data_root)])
+    if holdout:
+        command.append("--holdout")
     report = {
-        "protocol": "Four public development fixtures compared with the supplied oracle, plus isolated behavior checks on copies of CLM-SYN-001.",
+        "protocol": ("Sealed holdout: claims and labels written from the contract before the first run, code frozen, run once."
+                     if holdout else
+                     "Four public development fixtures compared with the supplied oracle, plus isolated behavior checks on copies of CLM-SYN-001."),
+        "misclassified": [{"claim_id": case["claim_id"], "expected": case["expected"],
+                           "observed": {key: (case["observed"] or {}).get(key) for key in
+                                        ("decision", "route", "fraud_risk", "fraud_score", "clause_ids", "eligible_amount_eur")},
+                           "error": case["error"]} for case in cases if not case["passed"]],
         "command": shlex.join(command),
         "oracle": ORACLE,
         "python_version": platform.python_version(),

@@ -1,0 +1,355 @@
+[
+  {
+    "claim_id": "HOL-001",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Front-end collision at a roundabout."
+    },
+    "estimated_amount_eur": 2400,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q01.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-002",
+    "policy_id": "HOL-POL-003",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "Rear bumper hit while parked."
+    },
+    "estimated_amount_eur": 1300,
+    "attachments": [
+      "../files/photo-rear-damage.svg",
+      "../files/q02.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-003",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-09-14",
+      "type": "collision",
+      "description": "Left door scraped against a pillar."
+    },
+    "estimated_amount_eur": 980,
+    "attachments": [
+      "../files/photo-left-damage.svg",
+      "../files/q03.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-004",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Low-speed frontal impact in traffic."
+    },
+    "estimated_amount_eur": 3150,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q04.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-005",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-07-07",
+      "type": "collision",
+      "description": "Side impact at a junction."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": [
+      "../files/photo-left-damage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-006",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-07-19",
+      "type": "collision",
+      "description": "Front wing dented by a reversing van."
+    },
+    "estimated_amount_eur": 1450,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q06.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-007",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-05-20",
+      "type": "collision",
+      "description": "Front impact on a parking barrier."
+    },
+    "estimated_amount_eur": 6800,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q07.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-008",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-09-30",
+      "type": "collision",
+      "description": "Rear-end collision on the highway."
+    },
+    "estimated_amount_eur": 2700,
+    "attachments": [
+      "../files/photo-rear-damage.svg",
+      "../files/q08.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-009",
+    "policy_id": "HOL-POL-002",
+    "incident": {
+      "date": "2026-04-11",
+      "type": "collision",
+      "description": "Front collision with another car."
+    },
+    "estimated_amount_eur": 1900,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q09.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-010",
+    "policy_id": "HOL-POL-004",
+    "incident": {
+      "date": "2026-03-03",
+      "type": "collision",
+      "description": "Front bumper hit in a car park."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q10.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-011",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-06-06",
+      "type": "mechanical_failure",
+      "description": "Panne de boite de vitesses, sans aucune collision."
+    },
+    "estimated_amount_eur": 2500,
+    "attachments": [
+      "../files/q11.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-012",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-06-20",
+      "type": "mechanical_failure",
+      "description": "Engine overheating, no collision occurred."
+    },
+    "estimated_amount_eur": 1800,
+    "attachments": [
+      "../files/q12.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-013",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-08-08",
+      "type": "collision",
+      "description": "Rear impact while waiting at a red light."
+    },
+    "estimated_amount_eur": 2200,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q13.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-014",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-08-15",
+      "type": "collision",
+      "description": "Rear bumper hit by a scooter."
+    },
+    "estimated_amount_eur": 1700,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q14.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-015",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-09-01",
+      "type": "collision",
+      "description": "Front bumper dented in a car park."
+    },
+    "estimated_amount_eur": 1100,
+    "attachments": [
+      "../files/photo-intact.svg",
+      "../files/q15.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-016",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-09-05",
+      "type": "collision",
+      "description": "Front collision with a bollard."
+    },
+    "estimated_amount_eur": 1300,
+    "attachments": [
+      "../files/photo-not-supplied.jpg",
+      "../files/q16.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-017",
+    "policy_id": "HOL-POL-002",
+    "incident": {
+      "date": "2026-02-14",
+      "type": "theft",
+      "description": "Vehicle stolen overnight from the street."
+    },
+    "estimated_amount_eur": 14000,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-018",
+    "policy_id": "HOL-POL-003",
+    "incident": {
+      "date": "2026-07-01",
+      "type": "glass",
+      "description": "Windscreen cracked by a stone."
+    },
+    "estimated_amount_eur": 450,
+    "attachments": [
+      "../files/q18.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-019",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-10-02",
+      "type": "collision",
+      "description": "Light scrape on the front bumper."
+    },
+    "estimated_amount_eur": 350,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q19.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-020",
+    "policy_id": "HOL-POL-999",
+    "incident": {
+      "date": "2026-10-12",
+      "type": "collision",
+      "description": "Front collision at low speed."
+    },
+    "estimated_amount_eur": 1600,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q20.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-021",
+    "policy_id": "HOL-POL-003",
+    "incident": {
+      "date": "2026-05-15",
+      "type": "collision",
+      "description": "Rear collision in slow traffic."
+    },
+    "estimated_amount_eur": 1900,
+    "attachments": [
+      "../files/photo-rear-damage.svg",
+      "../files/q21.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-022",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "Front impact against a wall."
+    },
+    "estimated_amount_eur": 2000,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q22a.txt",
+      "../files/q22b.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-023",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-11-10",
+      "type": "collision",
+      "description": "Front bumper and grille hit at a stop sign."
+    },
+    "estimated_amount_eur": 1500,
+    "attachments": [
+      "../files/photo-front-damage.svg",
+      "../files/q23.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HOL-024",
+    "policy_id": "HOL-POL-001",
+    "incident": {
+      "date": "2026-11-20",
+      "type": "collision",
+      "description": "Gearbox failure, no collision involved."
+    },
+    "estimated_amount_eur": 2300,
+    "attachments": [
+      "../files/q24.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

@@ -96,9 +96,18 @@ The four public development cases returned 4/4 correct coverage decisions and 4/
 
 Use the saved report for per-case wall and CPU timings, mean and nearest-rank p95 latency, and the fixture and test details. Latency measures in-process ingestion, policy loading, decision and validation. The estimated API cost is €0 per claim. [Evaluation JSON](results/evaluation.json) · [Generated decision](results/example-decision.json)
 
+## Sealed holdout (24 claims)
+
+New claims, policies, estimates (French and English, text, PDF, scanned PDF) and photos, labelled from the contract before the first run, with the rules frozen at `e9e18f2` and run once: **21/24 correct decisions and routes, 0/8 wrong automatic decisions**, fraud route 4/4 with no false positive, 153/153 citations resolved. All three errors over-route to human review (two photo annotations used words the illustration reader lacks, one French mechanical-failure wording). Details and limits: [results/holdout/SUMMARY.md](results/holdout/SUMMARY.md).
+
+```bash
+python data/holdout/build.py                                   # regenerate the pack
+python -m vericlaim evaluate --data-root data/holdout --out results/holdout --holdout
+```
+
 ## Scope and references
 
-- The evaluation uses four visible development cases and their perturbations. Independent holdout accuracy and confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
+- Development used four visible cases and their perturbations; the sealed holdout above was written by the same team, so it tests new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
 - The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept. Audio is out of scope.
 - The detector gives damage type and position in the photo, not the side of the car, so location checks use the photo only when its zone is known. It was trained on VehiDE (Vietnamese street photos, Apache 2.0) and is not measured on real AXA claims.
 - The standalone `CLM-DEMO-001` form extracts both estimates and goes to human review because its embedded policy summary omits the effective dates.
