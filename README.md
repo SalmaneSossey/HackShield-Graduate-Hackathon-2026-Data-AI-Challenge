@@ -57,4 +57,4 @@ claim file ─▶ specialists (OCR · YOLOv8s · speech) ─▶ EvidenceStore �
 - Technical details, rules, fraud weights, limits and defence answers: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - Challenge documents: [BRIEF.md](BRIEF.md) · [EVALUATION.md](EVALUATION.md) · [EvidenceStore schema](contracts/evidence-store.schema.json)
 
-Team Argonath: Abderrahmane Naitelhaj · Salmane Sossey. Synthetic data only; damage photos from VehiDE (Apache 2.0).
+Team Argonath: Abderrahmane Naitelhaj · Salmane Sossey. Synthetic claim data; damage photos (including the screenshot above) from the VehiDE dataset, Apache 2.0.
