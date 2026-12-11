@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=18mm,right=18mm,top=21mm,bottom=20mm,headheight=13pt]{geometry}
+\usepackage{array,booktabs,tabularx,xcolor,textcomp,fancyhdr,hyperref}
+\definecolor{Navy}{HTML}{122E43}
+\definecolor{Ink}{HTML}{203543}
+\definecolor{Muted}{HTML}{475E6B}
+\definecolor{Teal}{HTML}{00645F}
+\definecolor{Tint}{HTML}{E8F4F2}
+\hypersetup{colorlinks,urlcolor=Teal,pdftitle={VeriClaim | Team Argonath | AXA HackShield 2026},pdfauthor={Salmane Sossey and Abderrahmane Naitelhaj},pdfsubject={Data and AI Challenge final submission}}
+\renewcommand{\familydefault}{\rmdefault}
+\linespread{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.32}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\eur}{\texteuro}
+\newcommand{\repo}{https://github.com/SalmaneSossey/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}
+\newcommand{\rev}{1c52617ab2048ba4583db4700baaf06a315c2e7d}
+\newcommand{\src}{\repo/blob/\rev}
+\newcommand{\demo}{https://vericlaim-argonath.vercel.app}
+% Caption blocks stay with their tables on the paginated submission layout.
+\newcommand{\tableheading}[1]{\refstepcounter{table}\par\smallskip{\small\textbf{Table \thetable.}\ #1\par}\smallskip}
+\newcommand{\figureheading}[1]{\refstepcounter{figure}\par\smallskip{\small\textbf{Figure \thefigure.}\ #1\par}}
+\newcommand{\subheading}[1]{\subsection{#1}}
+\newcommand{\sep}{\enspace\textbullet\enspace}
+\newcommand{\refs}[1]{{\small\color{Muted}#1\par}}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{Tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{Teal}{\scriptsize\bfseries AXA HACKSHIELD 2026}}
+\fancyhead[R]{\textcolor{Muted}{\scriptsize TEAM ARGONATH}}
+\fancyfoot[L]{\textcolor{Muted}{\scriptsize VeriClaim \sep Data \& AI Challenge}}
+\fancyfoot[R]{\textcolor{Muted}{\scriptsize \thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\footrulewidth}{.35pt}
+\begin{document}
+\color{Ink}
+\begin{center}
+{\color{Navy}\fontsize{25}{29}\selectfont\bfseries VeriClaim: Evidence-Grounded\\Motor Insurance Claim Triage\par}
+\vspace{4mm}
+{\large Salmane Sossey and Abderrahmane Naitelhaj\par}
+{\small Team Argonath \sep AXA HackShield Graduate Hackathon 2026\par}
+{\small Data \& AI Challenge \sep 11 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Motor claims require decisions that can be traced to policy wording and submitted evidence. We developed VeriClaim, a prototype that combines structured claim forms, repair estimates, vehicle images and recorded statements in a validated evidence store. A deterministic policy engine assigns a coverage decision or a review route and audits its citations. The system matched all four public claim decisions and routes. On two team-authored blind synthetic holdouts, it matched 21/24 and 16/16, with zero incorrect automatic decisions among eight and seven automated cases, respectively. The fine-tuned YOLOv8s detector achieved 0.466 mAP at 0.50 box overlap on the 2,324-image VehiDE validation split. These results characterize the prototype on the supplied policy, synthetic claims and specialist benchmarks.
+\end{abstract}
+
+{\small\textbf{Keywords:} motor insurance, multimodal extraction, selective automation, evidence traceability.\par}
+
+\section{Introduction}
+Claims handling requires separating what was observed from what the policy permits. VeriClaim links each material input to its source, evaluates it against the applicable synthetic contract and sends incomplete or contradictory cases to a handler. We evaluate claim-level decisions and routing separately from photo localization and speech transcription.
+
+\subheading{Registered team}
+\begin{tabularx}{\linewidth}{@{}P{27mm}Y@{}}
+\toprule
+\textbf{Team} & \textbf{Member}\\
+\midrule
+Argonath & Salmane Sossey\\
+Argonath & Abderrahmane Naitelhaj\\
+\bottomrule
+\end{tabularx}
+
+\subheading{Illustrative claim}
+For CLM-SYN-001, the form reported a lateral collision while parking. Line 5 of the repair estimate recorded \eur1,850. The policy was in force and covered the collision under C-01. Subtracting the \eur300 deductible under C-05 yielded an eligible amount of \textbf{\eur1,550}. The decision carries citations to the document, policy and deductible.
+
+\subheading{Artifact availability}
+The submission branch is \texttt{BRANCH\_Argonath}. This report verifies revision \texttt{1c52617}. The online inspection bench replays five recorded scenarios. The local server processes new uploads.
+
+\refs{\href{\repo/tree/BRANCH_Argonath}{Submission branch}\sep\href{\repo/commit/\rev}{Verified revision}\sep\href{\demo}{Hosted demonstration}\sep\href{\src/results/example-decision.json}{Example decision}}
+
+\clearpage
+\section{System architecture and decision rules}
+Specialist readers extract structured observations. The deterministic arbiter receives the validated EvidenceStore and produces a coverage decision, review route, fraud-risk score and explanation.
+
+\boxtext{\centering\textbf{Validate intake} \(\rightarrow\) \textbf{Extract evidence} \(\rightarrow\) \textbf{Validate store} \(\rightarrow\) \textbf{Decide and audit}}
+\figureheading{Implemented data flow. The arbiter receives structured evidence.}
+
+\vspace{3mm}
+\tableheading{Input modalities and processing components.}
+\begin{tabularx}{\linewidth}{@{}P{36mm}Y@{}}
+\toprule
+\textbf{Stage} & \textbf{Implemented behavior}\\
+\midrule
+Form and policy & Validate incident fields, bind the policy by ID and index the five contract clauses with IDs, wording and source lines.\\
+Repair estimate & Extract labelled totals, dates and damage zones from text or PDF. Use pypdf for the text layer and pypdfium2 with RapidOCR for scans. Retain page and line references.\\
+Vehicle photo & YOLOv8s emits damage classes, scores and pixel boxes on raster images. Public SVG fixtures use their own annotations. Missing and unusable inputs receive explicit statuses.\\
+Recorded statement & Identify language and transcribe it with the selected model. A multilingual lexicon extracts the event, date, location and collision denial.\\
+Arbiter and audit & Apply coverage, exclusion and deductible rules. Gather cited evidence for each finding and validate evidence IDs, policy wording and support before release. An invalid citation triggers review.\\
+Review interface & Inspect the source and findings together. The local inspection bench accepts new claim data and records the handler's disposition.\\
+\bottomrule
+\end{tabularx}
+
+\subheading{Decision and fraud-review rules}
+The score sums weighted signals and caps the result at 1.00. An estimate discrepancy of at least \eur500 and 25\% of the repair estimate adds 0.70. An estimate predating the incident also adds 0.70. Supported location or statement discrepancies add 0.35 each. A score from 0.30 to below 0.70 triggers human review. Scores of 0.70 and above trigger fraud review under C-04. Missing material evidence can independently trigger review.
+
+\subheading{Changes to the starter}
+Argonath added the Python CLI, photo, document and audio readers, policy and citation checks, trained detector weights, two holdout packs, evaluation commands and the reviewer interface. A store-only replay test runs the arbiter with the raw files unavailable.
+
+\refs{\href{\src/contracts/evidence-store.schema.json}{EvidenceStore schema}\sep\href{\src/vericlaim/decision.py}{Decision and audit code}\sep\href{\src/vericlaim/evaluate.py}{Evaluation code}}
+
+\clearpage
+\section{Claim-level evaluation}
+The four public AXA claim cases~\cite{axa} were visible during development. The team also wrote and labelled two synthetic holdouts from the policy before their first runs. The table reports the first run of each holdout.
+
+\tableheading{Decision accuracy, routing accuracy and selective error.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Decisions correct} & \textbf{Routes correct} & \textbf{Review rate} & \textbf{Wrong automatic}\\
+\midrule
+Public & 4/4 (100\%) & 4/4 (100\%) & 2/4 (50.0\%) & 0/2\\
+Blind v1 & 21/24 (87.5\%) & 21/24 (87.5\%) & 16/24 (66.7\%) & 0/8\\
+Blind v2 & 16/16 (100\%) & 16/16 (100\%) & 9/16 (56.3\%) & 0/7\\
+\bottomrule
+\end{tabularx}
+
+{\small\color{Muted}Review rate includes general and fraud review. The two blind runs recorded base revisions \texttt{e9e18f2} and \texttt{cebed91}. After fixing v1's errors, the same 24 cases scored 24/24 in a regression check. The development team also authored the holdouts.\par}
+
+\tableheading{Observed outcomes for the four public synthetic cases.}
+\begin{tabularx}{\linewidth}{@{}P{26mm}P{37mm}Y@{}}
+\toprule
+\textbf{Claim} & \textbf{Observed route} & \textbf{Decisive evidence}\\
+\midrule
+CLM-SYN-001 & Automatic coverage & C-01 and C-05 support \eur1,550 after the deductible.\\
+CLM-SYN-002 & Human review & The repair estimate was missing. C-03 requires supporting evidence.\\
+CLM-SYN-003 & Fraud review & The form declared \eur9,800 versus \eur1,850 in the estimate. The estimate predated the incident. The two signals capped the score at 1.00 under C-04.\\
+CLM-SYN-004 & Automatic exclusion & The policy excluded mechanical failure without an insured collision under C-02.\\
+\bottomrule
+\end{tabularx}
+
+\subheading{Errors and false-positive referrals}
+Blind v1 unnecessarily sent three claims to general review. The illustration reader missed the words \emph{damaged} or \emph{cracked} for HOL-002, a covered claim worth \eur1,300, and HOL-021, an excluded claim. The original parser missed the French negation \emph{sans aucune collision} in HOL-011. The team expanded the vocabulary and negation handling before v2.
+
+The public, v1 and v2 sets recorded 1, 4 and 3 true fraud referrals and 3, 20 and 13 true negatives, respectively. Each set had zero false fraud referrals and zero missed fraud referrals. Precision, recall and F1 were 1.00 on these small staged samples. Confirmed fraud was outside the evaluation data.
+
+The public evaluator passed 26/26 behavior checks and 24/24 labelled field checks. These checks include targeted input perturbations in the spirit of CheckList~\cite{checklist}. The internal audit supported 8/8 public findings. Citation resolution was 35/35 on the public set, 153/153 on v1 and 117/117 on v2.
+
+\refs{\href{\src/results/evaluation.json}{Public evaluation}\sep\href{\src/results/holdout/SUMMARY.md}{Holdout protocol}\sep\href{\src/results/holdout/evaluation-sealed-v1.json}{Blind v1}\sep\href{\src/results/holdout-v2/evaluation.json}{Blind v2}}
+
+\clearpage
+\section{Specialist evaluation}
+The specialist benchmarks measure evidence extraction. The synthetic claim holdouts used illustrations as photo inputs.
+
+\subheading{Damage detection on VehiDE}
+The Kaggle notebook fine-tuned YOLOv8s~\cite{yolo} on VehiDE~\cite{vehide} for 40 epochs at 1,024 pixels, batch size 16 and seed 42. It converted region polygons to boxes for seven classes. The manifest counted 11,621 training and 2,324 official validation images. Conversion retained 36,044 boxes, dropped five and skipped 16 corrupt files. The selected checkpoint was evaluated on the official validation split.
+
+\tableheading{Bounding-box performance on the official VehiDE validation split.}
+\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+\textbf{mAP50} & \textbf{mAP50--95} & \textbf{Precision} & \textbf{Recall}\\
+\midrule
+0.466 & 0.278 & 0.547 & 0.469\\
+\bottomrule
+\end{tabularx}
+
+{\small\color{Muted}AP at 0.50 box overlap \sep Broken glass .785 \sep Missing part .637 \sep Broken light .525 \sep Puncture .484 \sep Crack .292 \sep Scratch .286 \sep Dent .251\par}
+
+Broken glass was easiest to localize. Dents and scratches were considerably harder. With overall recall below 0.50, an image with no detected damage can prompt a request for more evidence or a human check.
+
+\refs{\href{https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection}{VehiDE dataset}\sep\href{\src/training/vehide_yolo/vehide_yolo.ipynb}{Kaggle training notebook}\sep\href{\src/results/vehide-detector-metrics.json}{Detector results}}
+
+\subheading{Speech recognition on 100 public clips}
+MMS-LID-256 identifies the language. Whisper-small~\cite{whisper} covers French and English. The Moroccan Darija wav2vec2 model and MMS Amazigh adapters handle the remaining languages. The Darija/Amazigh router used 75 tuning clips. The separate tests used 25 clips per language from DVoice, Moroccan Amazigh ASR, Multilingual LibriSpeech and LibriSpeech clean.
+
+\tableheading{Speech benchmark results by language, with 25 clips per row.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Language} & \textbf{Language ID} & \textbf{Word error rate} & \textbf{Char.\ error rate} & \textbf{Mean CPU time}\\
+\midrule
+Darija & 22/25 (88\%) & 1.116 & .648 & 5.59 s\\
+Amazigh & 24/25 (96\%) & .730 & .274 & 2.19 s\\
+French & 25/25 (100\%) & .173 & .070 & 12.92 s\\
+English & 25/25 (100\%) & .033 & .011 & 7.41 s\\
+\bottomrule
+\end{tabularx}
+
+Insertions can raise word error rate above 1. Darija transcription requires human verification. The public clips measure speech extraction. The synthetic spoken claims exercise its effect on review routing.
+
+\refs{\href{\src/results/audio-metrics.json}{Speech benchmarks and source datasets}}
+
+\clearpage
+\section{Reproducibility and operating cost}
+Commit \texttt{1c52617} passed 35/35 unit tests on Python 3.10.12, generated the reviewer pages for all four public claims and passed all 26 behavioral checks. The base install resolved all 35 public citations. With optional OCR and speech readers unavailable, a base-install rerun matched 23/24 v1 and 14/16 v2 decisions and routes.
+
+\subheading{Latency and cost}
+\tableheading{In-process latency, grouped by workload and run.}
+\begin{tabularx}{\linewidth}{@{}YrrP{52mm}@{}}
+\toprule
+\textbf{Workload} & \textbf{Mean} & \textbf{p95} & \textbf{Scope}\\
+\midrule
+Public recorded run & 2.74 ms & 3.22 ms & Four synthetic claims\\
+Blind v1 & 86.0 ms & 69.5 ms & 24 synthetic claims\\
+Blind v2 & 1.27 s & 11.82 s & 16 claims including audio\\
+Public base WSL audit & 15.74 ms & 18.86 ms & Python 3.10.12, initial audit\\
+\bottomrule
+\end{tabularx}
+
+Timings cover in-process ingestion, decision and validation. An outlier can put the mean above nearest-rank p95 on small samples. The team observed about 0.5 s per CPU photo after model loading and about 1.5 s per scanned page. Paid inference API cost was \textbf{\eur0 per claim}. Hardware, hosting, training and reviewer costs were unpriced.
+
+\subheading{Reproduce the public evaluation}
+From the submission branch, activate a Python virtual environment and run the commands below. The README lists optional installs, the ffmpeg prerequisite, model downloads and holdout commands.
+{\small
+\begin{verbatim}
+python -m pip install -c requirements.lock -e .
+python -m vericlaim run --claim-id CLM-SYN-001
+python -m vericlaim evaluate --out /tmp/vericlaim-public
+python -m unittest discover -s tests -v
+python app/server.py
+\end{verbatim}
+}
+
+\subheading{Six-minute demonstration}
+Spend two minutes tracing a photo box and a scanned estimate to a cited decision in \emph{Real photo, scanned quote}. Spend two minutes comparing amounts and dates in \emph{Contradictions, fraud review}. Close with \emph{Corrupt photo, human review} and the holdout results.
+
+\refs{\href{\src/README.md}{Installation and demo guide}\sep\href{\src/data/synthetic-dataset/README.md}{AXA synthetic cases}\sep\href{\demo}{Inspection bench}}
+
+\clearpage
+\section{Limitations and future work}
+\textbf{Language and layout.} The estimate parser relies on labelled fields and rounds to whole euros. Test independent invoice layouts, decimal amounts and dialectal statements.
+
+\textbf{Photo evidence.} Image coordinates alone cannot establish the vehicle side or the cause of damage. Use permissioned real-claim photos to measure the effect of detector errors on review rates.
+
+\textbf{Policy generalization.} The rules cover five synthetic clauses. Extend them to versioned endorsements and evaluate on cases labelled by independent handlers. Real-claim and confirmed-fraud performance remain unmeasured.
+
+\textbf{External validity.} The holdout authors were also the system developers, and the photos in the claim holdouts were illustrations. The detector benchmark uses its official validation split, and the speech subsets contain 25 clips per language. An independent claim study should measure which errors produce unnecessary referrals, incorrect automatic decisions or measurable reviewer effort.
+
+\section{Conclusion}
+VeriClaim tied decisions on the supplied policy to explicit source evidence and escalated incomplete or conflicting claims. The three blind v1 mistakes were avoidable general referrals. The second holdout showed improved handling of new wording, scans and spoken statements. Independent claims and adjudication are the next tests needed to assess real-world reliability.
+
+\begin{thebibliography}{9}
+\bibitem{axa} AXA HackShield. \emph{Graduate Hackathon 2026 Data \& AI Challenge: evaluator guide and synthetic cases}. 2026. \href{https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/main/EVALUATOR_GUIDE.md}{Evaluator guide}.
+\bibitem{checklist} M. T. Ribeiro, T. Wu, C. Guestrin and S. Singh. Beyond accuracy: Behavioral testing of NLP models with CheckList. In \emph{Proceedings of ACL}, 2020. \href{https://aclanthology.org/2020.acl-main.442/}{Publication}.
+\bibitem{yolo} Ultralytics. \emph{Ultralytics YOLOv8}. Model documentation. \href{https://docs.ultralytics.com/models/yolov8/}{Documentation}.
+\bibitem{vehide} V.-D. Hoang et al. Powering AI-driven car damage identification based on VeHIDE dataset. \emph{Journal of Information and Telecommunication}, 2024 (online). \href{https://doi.org/10.1080/24751839.2024.2367387}{DOI}.
+\bibitem{whisper} A. Radford et al. Robust speech recognition via large-scale weak supervision. In \emph{Proceedings of ICML}, 2023. \href{https://proceedings.mlr.press/v202/radford23a.html}{Publication}.
+\end{thebibliography}
+\end{document}
