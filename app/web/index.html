@@ -79,6 +79,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lines{background:#f4f2ee;color:#1d1b16;border-radius:6px;padding:12px 14px;font:13px/1.65 "JetBrains Mono",monospace;box-shadow:0 1px 0 #0004}
 .ln{display:flex;gap:10px;padding:0 4px;border-radius:4px;transition:background .3s}
 .ln em{font-style:normal;color:#9c958a;width:2.2em;flex:none;text-align:right}
+.lines .gap{display:none}
+.lines.collapsed .ln:not(.hit):not(.keep){display:none}
+.lines.collapsed .gap{display:block;text-align:center;color:#9c958a;font-size:11.5px;margin:2px 0;border-top:1px dashed #cfc9bd;border-bottom:1px dashed #cfc9bd;padding:1px 0}
+.more{all:unset;cursor:pointer;justify-self:start;font-size:13px;color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;margin-top:2px}
+.more:hover{border-color:var(--ink)}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph .ico{width:18px;height:18px}
+.mod{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2)}
+.dots{gap:6px;margin-top:8px}
 .ln.hit{background:color-mix(in srgb,var(--doc) 30%,transparent);box-shadow:inset 3px 0 0 var(--doc)}
 .ln.lit,.lit{outline:2px solid var(--ink);outline-offset:2px}
 .fact{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);font-size:13px;opacity:0;transform:translateY(6px);animation:rise .35s forwards}
@@ -179,7 +188,9 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
 @keyframes travel{from{left:-30%}to{left:100%}}
 .err{border-color:var(--bad)}
 @media (max-width:1200px){.inspect{grid-template-columns:230px minmax(0,1fr)}.side{grid-column:2;position:static}}
-@media (max-width:820px){.inspect{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.sc{min-width:170px;scroll-snap-align:start}.side{grid-column:1}.bench,.why,.resgrid{grid-template-columns:minmax(0,1fr)}.claimbar{grid-template-columns:repeat(2,minmax(0,1fr))}.claimbar>div:first-child{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.team{display:none}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.top{flex-wrap:wrap;gap:8px;margin:8px 10px 0;padding:10px 12px;top:8px}.logo{font-size:17px}.nav{order:3;width:100%;margin:0;overflow-x:auto}.nav button{flex:1 1 auto;white-space:nowrap;font-size:10px;letter-spacing:.06em;padding:8px 8px}
+.view{padding:14px 12px 48px}.inspect{gap:12px}.inspect>section{display:contents}.inspect>section>*{order:5}.inspect>.rail{order:0}#scnote{order:1;margin:0}.inspect>section>.claimbar{order:2;margin:0}.inspect>.side{order:3}.inspect>section>.bench{order:4}.amount{font-size:36px}.stamp{font-size:22px}.dial{grid-template-columns:100px minmax(0,1fr)}.dial svg{width:100px}.photo img{max-height:260px}.claimbar .v.big{font-size:15px}.pb{min-height:180px}.voicebody{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px}.play{width:42px;height:42px}h1{font-size:30px}
+.inspect{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.sc{min-width:170px;scroll-snap-align:start}.side{grid-column:1}.bench,.why,.resgrid{grid-template-columns:minmax(0,1fr)}.claimbar{grid-template-columns:repeat(2,minmax(0,1fr))}.claimbar>div:first-child{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.team{display:none}.grid3{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -208,17 +219,17 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
       </div>
       <div class="bench">
         <div class="pane" id="photoPane" style="--c:var(--photo)">
-          <div class="ph"><i style="background:var(--photo)"></i><b>Vision</b><small id="photoModel">YOLOv8s · trained on VehiDE</small></div>
+          <div class="ph"><svg class="ico" viewBox="0 0 24 24" style="color:var(--photo)" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Vision</b><small id="photoModel">YOLOv8s · trained on VehiDE</small></div>
           <div class="pb" id="photoBody"><div class="empty">Damage photos appear here</div></div>
           <div class="pf" id="photoFacts"></div>
         </div>
         <div class="pane" id="docPane" style="--c:var(--doc)">
-          <div class="ph"><i style="background:var(--doc)"></i><b>Document</b><small id="docModel">text · PDF · OCR</small></div>
+          <div class="ph"><svg class="ico" viewBox="0 0 24 24" style="color:var(--doc)" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><b>Document</b><small id="docModel">text · PDF · OCR</small></div>
           <div class="pb" id="docBody"><div class="empty">The repair estimate appears here</div></div>
           <div class="pf" id="docFacts"></div>
         </div>
         <div class="pane voicepane" id="voicePane" style="--c:var(--voice)" hidden>
-          <div class="ph"><i style="background:var(--voice)"></i><b>Voice</b><small id="voiceModel">language detected automatically</small></div>
+          <div class="ph"><svg class="ico" viewBox="0 0 24 24" style="color:var(--voice)" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Voice</b><small id="voiceModel">language detected automatically</small></div>
           <div class="pb" id="voiceBody" style="min-height:170px"></div>
           <div class="pf" id="voiceFacts"></div>
         </div>
@@ -313,6 +324,9 @@ const sleep = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-
 const COLOR = {form:"var(--form)", pdf:"var(--doc)", image:"var(--photo)", audio:"var(--voice)", contract:"var(--clause)"};
 const MOD = {photo:"var(--photo)", text:"var(--doc)", pdf:"var(--doc)", scan:"var(--doc)", voice:"var(--voice)", form:"var(--form)"};
 const STATIC = !!window.VC_STATIC;   // static export: results recorded from the real pipeline, replayed
+const ICONS = {"photo": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "text": "<path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/>", "pdf": "<path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/>", "scan": "<path d=\"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4\"/><path d=\"M7 12h10\"/>", "voice": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>", "form": "<rect x=\"6\" y=\"4\" width=\"12\" height=\"17\" rx=\"2\"/><path d=\"M9 4h6v3H9zM9 11h6M9 15h4\"/>"};
+const MODLABEL = {photo: "Photo", text: "Text estimate", pdf: "PDF estimate", scan: "Scanned estimate", voice: "Voice statement", form: "Claim form"};
+const icon = m => `<span class="mod" title="${MODLABEL[m]}"><svg class="ico" viewBox="0 0 24 24" style="color:${MOD[m]}" aria-label="${MODLABEL[m]}">${ICONS[m]}</svg></span>`;
 const eur = n => n == null ? "—" : "€" + Number(n).toLocaleString("en-US");
 let runId = 0, current = null;
 
@@ -326,7 +340,7 @@ async function init() {
   const scenarios = await (await fetch(STATIC ? "api/scenarios.json" : "/api/scenarios")).json();
   const rail = $("#rail");
   rail.insertAdjacentHTML("beforeend", scenarios.map(s => `<button class="sc" data-id="${esc(s.id)}" data-note="${esc(s.note)}" aria-pressed="false"><b>${esc(s.title)}</b>
-    <div class="dots">${s.modalities.map(m => `<i class="dot" title="${esc(m)}" style="background:${MOD[m]}"></i>`).join("")}</div></button>`).join("")
+    <div class="dots">${s.modalities.map(icon).join("")}</div></button>`).join("")
     + `<button class="sc own" id="ownBtn"><b>Submit your own claim</b></button>`);
   rail.querySelectorAll(".sc[data-id]").forEach(b => b.onclick = () => runScenario(b.dataset.id, b));
   $("#ownBtn").onclick = () => $("#drawer").hidden = false;
@@ -462,6 +476,25 @@ async function showDoc(data, ev, my) {
     facts.insertAdjacentHTML("beforeend", `<span class="fact" data-ev="${esc(id)}" ${ok ? "" : 'style="color:var(--warn)"'}>${esc(id.split("-").pop())} <b>${ok ? esc(fmt(e.attributes[key])) : esc(e.attributes.status)}</b></span>`);
     await sleep(380); if (my !== runId) return;
   }
+  collapseDoc(body);
+}
+
+function collapseDoc(body) {
+  const box = body.querySelector(".lines"), lines = [...box.querySelectorAll(".ln")];
+  if (lines.length <= 8) return;
+  lines.slice(0, 2).forEach(l => l.classList.add("keep"));
+  let hidden = 0;
+  for (const l of lines) {
+    if (l.classList.contains("hit") || l.classList.contains("keep")) {
+      if (hidden) l.insertAdjacentHTML("beforebegin", `<div class="gap">${hidden} line${hidden > 1 ? "s" : ""}</div>`);
+      hidden = 0;
+    } else hidden++;
+  }
+  if (hidden) box.insertAdjacentHTML("beforeend", `<div class="gap">${hidden} line${hidden > 1 ? "s" : ""}</div>`);
+  box.classList.add("collapsed");
+  box.insertAdjacentHTML("afterend", `<button class="more" type="button">Show full document · ${lines.length} lines</button>`);
+  const more = body.querySelector(".more");
+  more.onclick = () => { const c = box.classList.toggle("collapsed"); more.textContent = c ? `Show full document · ${lines.length} lines` : "Show extracted lines only"; };
 }
 
 async function showVoice(audio, data, my) {
