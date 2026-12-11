@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriClaim review · CLM-SYN-002</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#5d6876;--line:#dde2e8;--accent:#00008f;
+--ok:#1d7a46;--okbg:#e5f4ec;--warn:#9a5b00;--warnbg:#fdf1dc;--bad:#b42318;--badbg:#fde8e6;--chip:#eef0fb}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a;--card:#1b2028;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2c333d;
+--accent:#9fa8ff;--ok:#6fd39a;--okbg:#173325;--warn:#f0b75a;--warnbg:#3a2c12;--bad:#ff8a7a;--badbg:#3d1a17;--chip:#262c45}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{padding:4px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--muted);font-size:13px}
+.meter{position:relative;height:10px;background:var(--line);border-radius:5px;margin-top:8px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.finding{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:12px 0}.finding code{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font:12px ui-monospace,monospace;background:var(--chip);color:var(--accent);padding:2px 7px;border-radius:5px;margin:2px 4px 0 0;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}td:first-child code{word-break:normal;white-space:nowrap}td code{font-size:12px;word-break:break-all}tr:target{background:var(--chip)}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0}figure svg{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:13px;margin-top:6px}audio{width:100%;margin:8px 0}blockquote{margin:6px 0;padding:8px 12px;background:var(--chip);border-radius:6px}.clause{margin:10px 0}.clause b{font-family:ui-monospace,monospace}
+.table-wrap{overflow-x:auto}form{display:grid;gap:10px;max-width:520px}select,textarea,button{font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer}
+</style></head><body><main>
+<p><a href="index.html">← All claims</a></p>
+<div class="top"><h1>Claim CLM-SYN-002</h1><div class="badges">
+<span class="badge warn">Undetermined</span>
+<span class="badge warn">Human review</span></div></div>
+<section class="card"><div class="grid">
+<div class="stat"><span>Eligible amount</span><b>—</b></div>
+<div class="stat"><span>Fraud risk</span><b>unknown · not assessed</b>
+<div class="meter"><i style="width:0%;background:var(--ok)"></i><s style="left:70.0%"></s></div>
+<span>Review threshold 0.70. A signal is not proof of fraud.</span></div>
+<div class="stat"><span>Citations</span><b>5</b><span>all resolved by the audit</span></div>
+<div class="stat"><span>Clauses</span><b>C-03, C-01</b></div></div>
+<p>Coverage and fraud risk require review. No repair document is listed in the form. No supplied photo shows the declared damage. Absence in a photo does not prove fraud; a reviewer must confirm the damage.</p></section>
+<section class="card"><h2>Findings</h2><div class="finding"><code>evidence_review</code><div>Coverage and fraud risk require review. No repair document is listed in the form.</div><div><a class="chip" href="#ev-pdf-estimate-document">ev-pdf-estimate-document</a><a class="chip" href="#clause-C-03">C-03</a></div></div><div class="finding"><code>photo_damage_unconfirmed</code><div>No supplied photo shows the declared damage. Absence in a photo does not prove fraud; a reviewer must confirm the damage.</div><div><a class="chip" href="#ev-form-incident-description">ev-form-incident-description</a><a class="chip" href="#ev-image-damage-front-bumper">ev-image-damage-front-bumper</a><a class="chip" href="#clause-C-01">C-01</a><a class="chip" href="#clause-C-03">C-03</a></div></div></section>
+<section class="card"><h2>Fraud signals</h2><p class="muted">No fraud signal fired.</p></section>
+<section class="card"><h2>Photos</h2><div class="photos"><figure id="photo-ev-image-damage-front-bumper"><svg viewBox="0 0 1200 700" role="img" aria-label="Illustration damage-front-bumper.svg shows no notable damage: “Vue avant synthetique sans dommage notable Vehicule vu de face avec un pare-chocs intact.”"><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcwMCIgdmlld0JveD0iMCAwIDEyMDAgNzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+VnVlIGF2YW50IHN5bnRoZXRpcXVlIHNhbnMgZG9tbWFnZSBub3RhYmxlPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+VmVoaWN1bGUgdnUgZGUgZmFjZSBhdmVjIHVuIHBhcmUtY2hvY3MgaW50YWN0LjwvZGVzYz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3MDAiIGZpbGw9IiNlZGY0ZjEiLz4KICA8cmVjdCB5PSI1NDAiIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2M4ZDhkMSIvPgogIDxwYXRoIGQ9Ik0yNTAgNDcwIEwzMDUgMjYwIFEzMzAgMjA1IDM5MCAxODAgTDgxMCAxODAgUTg3MCAyMDUgODk1IDI2MCBMOTUwIDQ3MCBaIiBmaWxsPSIjZjlmYmZhIiBzdHJva2U9IiMyOTQ0M2QiIHN0cm9rZS13aWR0aD0iMTIiLz4KICA8cGF0aCBkPSJNMzc1IDIyNSBRNjAwIDE1MCA4MjUgMjI1IEw3ODAgMzUwIEw0MjAgMzUwIFoiIGZpbGw9IiNhOWNjZDEiIHN0cm9rZT0iIzI5NDQzZCIgc3Ryb2tlLXdpZHRoPSI5Ii8+CiAgPHBhdGggZD0iTTI3MCA0MzAgUTYwMCA0OTAgOTMwIDQzMCBMOTUwIDUwNSBRNjAwIDU3MCAyNTAgNTA1IFoiIGZpbGw9IiM4ZWIyYTciIHN0cm9rZT0iIzI5NDQzZCIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDxjaXJjbGUgY3g9IjM5MCIgY3k9IjM5NSIgcj0iMjgiIGZpbGw9IiMyNDM3NDYiLz48Y2lyY2xlIGN4PSI4MTAiIGN5PSIzOTUiIHI9IjI4IiBmaWxsPSIjMjQzNzQ2Ii8+CiAgPHRleHQgeD0iNTUiIHk9IjgwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzI5NDQzZCI+RE9OTkVFIFNZTlRIRVRJUVVFIC0gVlVFIEFWQU5UPC90ZXh0PgogIDx0ZXh0IHg9IjU1IiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmaWxsPSIjNDI2MzViIj5QYXJlLWNob2NzIGF2YW50IDogYXVjdW4gZG9tbWFnZSBub3RhYmxlPC90ZXh0Pgo8L3N2Zz4=" width="1200" height="700"/></svg><figcaption><span class="badge ok">no damage found</span> <a class="chip" href="#ev-image-damage-front-bumper">ev-image-damage-front-bumper</a><br>Illustration damage-front-bumper.svg shows no notable damage: “Vue avant synthetique sans dommage notable Vehicule vu de face avec un pare-chocs intact.”<br><span class="muted">Reader: svg-annotation</span></figcaption></figure></div></section>
+
+<section class="card"><h2>Evidence store</h2><p class="muted">★ cited by the decision. The arbiter saw only these records, never the raw files.</p>
+<div class="table-wrap"><table><tr><th>ID</th><th>Source</th><th>Claim</th><th>Reference</th><th>Conf.</th><th>Status</th></tr>
+<tr id="ev-form-incident-date"><td><code>ev-form-incident-date</code></td><td>form</td><td>Declared incident date: 2026-11-20.</td><td><code>synthetic-dataset/claims.json#/1/incident/date</code></td><td>1.00</td><td><span class="badge ok">ok</span></td></tr><tr id="ev-form-incident-type"><td><code>ev-form-incident-type</code></td><td>form</td><td>Declared incident type: collision.</td><td><code>synthetic-dataset/claims.json#/1/incident/type</code></td><td>1.00</td><td><span class="badge ok">ok</span></td></tr><tr id="ev-form-incident-description"><td><code>ev-form-incident-description</code> ★</td><td>form</td><td>Incident description: Front impact at low speed.</td><td><code>synthetic-dataset/claims.json#/1/incident/description</code></td><td>1.00</td><td><span class="badge ok">ok</span></td></tr><tr id="ev-form-estimate-amount"><td><code>ev-form-estimate-amount</code></td><td>form</td><td>Form estimate (EUR): 4200.</td><td><code>synthetic-dataset/claims.json#/1/estimated_amount_eur</code></td><td>1.00</td><td><span class="badge ok">ok</span></td></tr><tr id="ev-pdf-estimate-document"><td><code>ev-pdf-estimate-document</code> ★</td><td>pdf</td><td>No repair document is listed in the form.</td><td><code>synthetic-dataset/claims.json#/1/attachments</code></td><td>1.00</td><td><span class="badge warn">missing</span></td></tr><tr id="ev-image-damage-front-bumper"><td><code>ev-image-damage-front-bumper</code> ★</td><td>image</td><td>Illustration damage-front-bumper.svg shows no notable damage: “Vue avant synthetique sans dommage notable Vehicule vu de face avec un pare-chocs intact.”</td><td><code>sample-claim/damage-front-bumper.svg#desc</code></td><td>0.80</td><td><span class="badge ok">ok</span></td></tr><tr id="ev-form-policy-id"><td><code>ev-form-policy-id</code></td><td>form</td><td>Declared policy ID: POL-SYN-AUTO-002.</td><td><code>synthetic-dataset/claims.json#/1/policy_id</code></td><td>1.00</td><td><span class="badge ok">ok</span></td></tr></table></div></section>
+<section class="card"><h2>Cited clauses</h2><div class="clause" id="clause-C-03"><b>C-03</b> · Evidence requirement<div>The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.</div><code class="muted">synthetic-dataset/contracts/auto-policy-synthetic.md#L11-L13</code></div><div class="clause" id="clause-C-01"><b>C-01</b> · Collision damage<div>Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.</div><code class="muted">synthetic-dataset/contracts/auto-policy-synthetic.md#L3-L5</code></div></section>
+<section class="card"><h2>Reviewer decision</h2>
+<form id="review"><label>Outcome<br><select name="outcome">
+<option value="covered">Covered</option><option value="not_covered">Not covered</option>
+<option value="fraud_confirmed">Refer to fraud investigation</option><option value="request_information">Request more evidence</option>
+</select></label><label>Note<br><textarea name="note" rows="3" required placeholder="What you checked and why"></textarea></label>
+<button type="submit">Save review as JSON</button><span id="saved" class="muted"></span></form></section>
+<script>var CLAIM = {"claim_id": "CLM-SYN-002", "decision": "undetermined", "route": "human_review", "citations": ["ev-pdf-estimate-document", "C-03", "ev-form-incident-description", "ev-image-damage-front-bumper", "C-01"]};
+
+document.getElementById('review').addEventListener('submit', function (event) {
+  event.preventDefault();
+  var data = new FormData(event.target);
+  var record = {claim_id: CLAIM.claim_id, system_decision: CLAIM.decision, system_route: CLAIM.route,
+    reviewer_decision: data.get('outcome'), note: data.get('note'), reviewed_at: new Date().toISOString(),
+    cited_evidence: CLAIM.citations};
+  var blob = new Blob([JSON.stringify(record, null, 2)], {type: 'application/json'});
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'review-' + CLAIM.claim_id + '.json';
+  link.click();
+  document.getElementById('saved').textContent = 'Saved review-' + CLAIM.claim_id + '.json';
+});
+</script></main></body></html>

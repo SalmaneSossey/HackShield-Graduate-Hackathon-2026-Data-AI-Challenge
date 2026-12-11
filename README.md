@@ -1,13 +1,32 @@
 # VeriClaim · Team Argonath
 
-VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It reads a claim form, a repair estimate (text, PDF or scan) and damage photos independently, records the sources in a validated EvidenceStore, and returns a coverage decision, fraud-risk assessment, and review route. The same rules apply to every claim ID.
+VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It reads a claim form, a repair estimate (text, PDF or scan), damage photos and recorded statements (Darija, Amazigh, French, English) independently, records the sources in a validated EvidenceStore, and returns a coverage decision, an explainable fraud-risk score and a review route. AI reads; deterministic code decides, from the EvidenceStore only.
 
-## Run in a WSL checkout
+## Results at a glance
 
-Use Python 3.10. The commands below were tested with Python 3.10.12. In a new checkout, run `python3.10 -m venv .venv` before installing. In the existing WSL workspace, use the supplied `.venv`.
+| What we measured | Result |
+| --- | --- |
+| Public development cases | 4 / 4 decisions and routes, 35 / 35 citations resolved |
+| Sealed holdout v1 (24 claims, blind) | **21 / 24**, 0 wrong automatic decisions, fraud route 4 TP / 0 FP / 0 FN |
+| Sealed holdout v2 (16 claims, blind, written after fixing v1's errors) | **16 / 16**, 0 wrong automatic decisions, fraud route 3 TP / 0 FP / 0 FN |
+| Decisions with an invalid citation | 0 (an invalid citation is rejected and routed to human review) |
+| Behaviour checks (missing / corrupt / contradictory inputs, model unavailable, injected citations) | 26 / 26 |
+| Damage detector on real photos (VehiDE official val, 2,324 photos) | mAP50 0.466, precision 0.55, recall 0.47 |
+| Speech, language detected automatically (public test clips) | language ID Darija 88%, Amazigh 96%, French 100%, English 100%; WER fr 0.17, en 0.03 |
+| Tests | 35 pass on a fresh clone with the base install |
+| Cost | €0 per claim: no paid API, everything runs locally on CPU |
+
+**Jury:** the reviewer screens for the four official cases are committed in [results/review/index.html](results/review/index.html) (download and open in a browser, nothing to install).
+
+## Install and run
+
+Python 3.10 or newer (tested on 3.10.12 for the base install and 3.14 with all optional readers). The base install needs no model, GPU, API key or network and runs every test and the evaluation; photos, scans and recordings then get an explicit `model_unavailable` / `ocr_unavailable` status and go to human review.
 
 ```bash
-.venv/bin/python -m pip install -c requirements.lock -e .
+python -m venv .venv
+.venv/bin/python -m pip install -c requirements.lock -e .            # base: rules, PDF text, evaluation, tests
+.venv/bin/python -m pip install -e ".[multimodal]"                   # optional: photo detector (weights in models/) and OCR
+.venv/bin/python -m pip install -e ".[audio]"                        # optional: speech (needs ffmpeg; ~7 GB of models on first use)
 .venv/bin/python -m pip check
 .venv/bin/python -m vericlaim ingest --claim-id CLM-SYN-001
 .venv/bin/python -m vericlaim run --claim-id CLM-SYN-001
@@ -92,7 +111,7 @@ The first output is `covered / automatic` with `C-01` and `C-05`. Follow the €
 | `CLM-SYN-003` | Undetermined | Fraud review | High, 1.00 | `C-01`, `C-04` |
 | `CLM-SYN-004` | Excluded | Automatic | Low, 0.00 | `C-02` |
 
-The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 35/35 citations and supported 8/8 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 31 tests passed. The evaluation report records expected and observed outcomes for all 22 behavior checks, including 8 multimodal ones: text PDF, scanned PDF via OCR, photo without damage, location conflict, single medium signal, missing photo, unavailable model and corrupt photo.
+The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 35/35 citations and supported 8/8 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 35 tests passed. The evaluation report records expected and observed outcomes for all 26 behavior checks, including 8 photo and document ones (text PDF, scanned PDF via OCR, photo without damage, location conflict, single medium signal, missing photo, unavailable model, corrupt photo) and 4 audio ones (statement agrees, denies the collision, contradicts the location, recording missing).
 
 Use the saved report for per-case wall and CPU timings, mean and nearest-rank p95 latency, and the fixture and test details. Latency measures in-process ingestion, policy loading, decision and validation. The estimated API cost is €0 per claim. [Evaluation JSON](results/evaluation.json) · [Generated decision](results/example-decision.json)
 
@@ -138,9 +157,27 @@ python -m vericlaim evaluate --data-root data/holdout --out results/holdout --ho
 python -m vericlaim evaluate --data-root data/holdout-v2 --out results/holdout-v2 --holdout
 ```
 
+## Limits, cost, latency and risks
+
+| | |
+| --- | --- |
+| **Cost** | €0 per claim. No paid API; all models are open weights run locally. |
+| **Latency (CPU, laptop)** | Rules and audit: about 3 ms per claim. Text or PDF estimate: under 0.1 s. Scanned page (OCR): about 1.5 s. Photo (YOLOv8s): about 0.5 s after a 1 s model load. Recorded statement: 2 to 13 s (language ID plus transcription; models load once). |
+| **Not measured** | Accuracy on real claims; confirmed fraud (labels only measure the review route); photo-level damage accuracy on real claim photos (only VehiDE). |
+| **Known weaknesses** | Darija transcription (WER {audio['darija']['wer']:.2f}; no standard spelling, noisy references); weak detector classes (dent 0.25, scratch 0.29, crack 0.29 mAP50); the detector does not know the side of the car; estimates without labelled lines are not parsed; the contract has no theft or glass clause, so those claims always go to a human. |
+| **Risks and mitigations** | A model error can never pay or refuse a claim on its own: photos and statements only add evidence or signals, unusable inputs go to review, fraud signals route to review and never deny, and every decision passes the citation audit. Holdouts were written by the team that wrote the rules, so they measure generalisation to new wording and formats, not to real claims. No personal data or secret is in the repository; VehiDE images and speech clips are not redistributed. |
+
+## Defence questions
+
+- **Deterministic vs probabilistic.** Probabilistic: photo detector, OCR, language ID and speech recognition, which only write evidence records with a confidence. Deterministic: ingestion, cross-checks, fraud score (fixed weights), decision rules, citation audit.
+- **The arbiter never sees raw files.** `decide()` takes only the validated EvidenceStore; the `ARBITER_STORE_ONLY` check moves the input folder away and blocks file reads, and the decision is identical.
+- **Invented citations.** The audit replays every finding from the store and rejects unknown evidence IDs, clauses whose wording changed, and findings the rules do not support (`citation_invalid` → human review); checks `MISSING_CITATION`, `WRONG_CLAUSE`, `WRONG_CLAUSE_WORDING`.
+- **Always sent to a human.** Missing, unreadable or ambiguous documents; photos or recordings that cannot be analysed; photos that show no damage; any fraud signal; types without a clause (theft, glass); unknown or incomplete policies; type/description conflicts; any audit failure.
+- **Measured / not measured.** See *Results at a glance* and *Limits* above.
+
 ## Scope and references
 
-- Development used four visible cases and their perturbations; the sealed holdouts above were written by the same team, so it tests new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
+- Development used four visible cases and their perturbations; the sealed holdouts above were written by the same team, so they test new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
 - The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept.
 - The detector gives damage type and position in the photo, not the side of the car, so location checks use the photo only when its zone is known. It was trained on VehiDE (Vietnamese street photos, Apache 2.0) and is not measured on real AXA claims.
 - The standalone `CLM-DEMO-001` form extracts both estimates and goes to human review because its embedded policy summary omits the effective dates.
