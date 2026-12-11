@@ -11,12 +11,28 @@ VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It re
 | Sealed holdout v2 (16 claims, blind, written after fixing v1's errors) | **16 / 16**, 0 wrong automatic decisions, fraud route 3 TP / 0 FP / 0 FN |
 | Decisions with an invalid citation | 0 (an invalid citation is rejected and routed to human review) |
 | Behaviour checks (missing / corrupt / contradictory inputs, model unavailable, injected citations) | 26 / 26 |
-| Damage detector on real photos (VehiDE official val, 2,324 photos) | mAP50 0.466, precision 0.55, recall 0.47 |
+| Damage detector on real photos (VehiDE official val) | mAP50 0.466, precision 0.55, recall 0.47 |
 | Speech, language detected automatically (public test clips) | language ID Darija 88%, Amazigh 96%, French 100%, English 100%; WER fr 0.17, en 0.03 |
 | Tests | 35 pass on a fresh clone with the base install |
 | Cost | €0 per claim: no paid API, everything runs locally on CPU |
 
-**Jury:** the reviewer screens for the four official cases are committed in [results/review/index.html](results/review/index.html) (download and open in a browser, nothing to install).
+## Demo app
+
+```bash
+pip install -e ".[app]"            # add ".[multimodal,audio]" for photos, OCR and speech
+streamlit run app/app.py           # http://localhost:8501
+```
+
+Ten one-click scenarios (the four official cases, a scanned estimate, a location conflict, a spoken statement that agrees and one that denies the collision, and two degraded inputs), **Submit your own claim** with your own estimate, photos and recording, a review queue (fraud reviews first), the evaluation, and the architecture. Each run shows the five steps of the brief: incoming claim → specialist outputs → EvidenceStore → decision with citations and fraud score → reviewer action.
+
+| | |
+| :---: | :---: |
+| ![Covered claim with findings and citations](docs/screenshots/01-covered-claim.png) | ![Spoken statement that denies the collision](docs/screenshots/02-spoken-statement.png) |
+| **Covered claim:** decision, amount, fraud score and every citation. | **Voice statement:** language detected, transcript, routed to review. |
+| ![Submit your own claim](docs/screenshots/03-own-claim.png) | ![Evaluation tab](docs/screenshots/04-evaluation.png) |
+| **Your own claim:** upload an estimate, photos and a recording. | **Evaluation:** holdouts, 26 checks, detector and speech metrics. |
+
+No install at all: the reviewer screens for the four official cases are in [results/review/index.html](results/review/index.html) (download and open in a browser).
 
 ## Install and run
 
