@@ -1,10 +1,11 @@
 {
   "protocol": "Four public development fixtures compared with the supplied oracle, plus isolated behavior checks on copies of CLM-SYN-001.",
+  "misclassified": [],
   "command": ".venv/bin/python -m vericlaim evaluate --out results",
   "oracle": "synthetic-dataset/expected-results.json",
   "python_version": "3.14.4",
   "provenance": {
-    "base_git_commit": "885a21119225894448176590d728967bdcd09fcd",
+    "base_git_commit": "8c6c3db2a214ef37d0f37e9874ea1a31ebd7f280",
     "working_tree_dirty": true
   },
   "passed": true,
@@ -123,9 +124,9 @@
       "false_negative_claims": []
     },
     "latency": {
-      "mean_wall_ms": 2.88109175,
-      "p95_wall_ms_nearest_rank": 3.545005,
-      "mean_process_cpu_ms": 2.857509,
+      "mean_wall_ms": 3.0964472499999998,
+      "p95_wall_ms_nearest_rank": 3.870934,
+      "mean_process_cpu_ms": 3.0972225,
       "scope": "In-process ingestion, policy loading, decision and validation. Excludes process startup, perturbations and report writing."
     },
     "estimated_api_cost_eur_per_claim": 0
@@ -228,8 +229,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 3.545005,
-      "cpu_ms": 3.448384
+      "wall_ms": 3.870934,
+      "cpu_ms": 3.871361
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -313,8 +314,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.248766,
-      "cpu_ms": 2.24958
+      "wall_ms": 2.611709,
+      "cpu_ms": 2.612824
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -420,8 +421,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 3.363591,
-      "cpu_ms": 3.364362
+      "wall_ms": 3.179291,
+      "cpu_ms": 3.180163
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -507,8 +508,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.367005,
-      "cpu_ms": 2.36771
+      "wall_ms": 2.723855,
+      "cpu_ms": 2.724542
     }
   ],
   "perturbations": [
@@ -533,7 +534,7 @@
         "only_repair_amount_evidence_changed": true
       },
       "passed": true,
-      "elapsed_ms": 3.177
+      "elapsed_ms": 3.282
     },
     {
       "id": "FORM_KEY_ORDER",
@@ -592,7 +593,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 5.66
+      "elapsed_ms": 7.467
     },
     {
       "id": "MISSING_ESTIMATE",
@@ -617,7 +618,7 @@
         "document_status": "missing"
       },
       "passed": true,
-      "elapsed_ms": 2.435
+      "elapsed_ms": 3.314
     },
     {
       "id": "MATERIAL_CONTRADICTION",
@@ -650,7 +651,7 @@
         "values_explained": true
       },
       "passed": true,
-      "elapsed_ms": 5.606
+      "elapsed_ms": 6.722
     },
     {
       "id": "MISSING_CITATION",
@@ -665,7 +666,7 @@
         "unknown_id_reported": true
       },
       "passed": true,
-      "elapsed_ms": 4.336
+      "elapsed_ms": 6.015
     },
     {
       "id": "WRONG_CLAUSE",
@@ -682,7 +683,7 @@
         "collision_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 4.548
+      "elapsed_ms": 6.039
     },
     {
       "id": "ARBITER_STORE_ONLY",
@@ -697,7 +698,7 @@
         "eligible_amount_eur": 1550
       },
       "passed": true,
-      "elapsed_ms": 5.678
+      "elapsed_ms": 6.109
     },
     {
       "id": "SCHEMA_FAILURE",
@@ -710,7 +711,7 @@
         "field_reported": true
       },
       "passed": true,
-      "elapsed_ms": 1.392
+      "elapsed_ms": 2.127
     },
     {
       "id": "MALFORMED_ESTIMATE",
@@ -735,7 +736,7 @@
         "document_status": "malformed"
       },
       "passed": true,
-      "elapsed_ms": 2.669
+      "elapsed_ms": 3.151
     },
     {
       "id": "UNREADABLE_ESTIMATE",
@@ -760,7 +761,7 @@
         "document_status": "unreadable"
       },
       "passed": true,
-      "elapsed_ms": 2.383
+      "elapsed_ms": 2.868
     },
     {
       "id": "WRONG_CLAUSE_WORDING",
@@ -773,7 +774,7 @@
         "deductible_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 2.907
+      "elapsed_ms": 3.416
     },
     {
       "id": "CONTRADICTORY_INCIDENT_DESCRIPTION",
@@ -792,7 +793,7 @@
         "conflict_explained": true
       },
       "passed": true,
-      "elapsed_ms": 2.886
+      "elapsed_ms": 3.265
     },
     {
       "id": "UNSUPPORTED_POLICY_WORDING",
@@ -811,7 +812,7 @@
         "rejected_clause_reported": true
       },
       "passed": true,
-      "elapsed_ms": 6.067
+      "elapsed_ms": 6.636
     },
     {
       "id": "UNKNOWN_MECHANICAL_POLICY",
@@ -828,7 +829,7 @@
         "policy_id_cited": true
       },
       "passed": true,
-      "elapsed_ms": 2.603
+      "elapsed_ms": 2.939
     },
     {
       "id": "PDF_TEXT_ESTIMATE",
@@ -849,7 +850,7 @@
         "document_status": "ok"
       },
       "passed": true,
-      "elapsed_ms": 58.584
+      "elapsed_ms": 86.403
     },
     {
       "id": "SCANNED_PDF_ESTIMATE",
@@ -870,7 +871,7 @@
         "document_status": "ok"
       },
       "passed": true,
-      "elapsed_ms": 1767.767
+      "elapsed_ms": 1985.39
     },
     {
       "id": "PHOTO_NO_DAMAGE",
@@ -889,7 +890,7 @@
         "photo_cited": true
       },
       "passed": true,
-      "elapsed_ms": 3.581
+      "elapsed_ms": 3.552
     },
     {
       "id": "PHOTO_LOCATION_CONFLICT",
@@ -922,7 +923,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 3.628
+      "elapsed_ms": 3.553
     },
     {
       "id": "SINGLE_LOCATION_SIGNAL",
@@ -945,7 +946,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 3.16
+      "elapsed_ms": 3.151
     },
     {
       "id": "MISSING_PHOTO",
@@ -960,7 +961,7 @@
         "rule": "photo_evidence_review"
       },
       "passed": true,
-      "elapsed_ms": 3.236
+      "elapsed_ms": 3.2
     },
     {
       "id": "MODEL_UNAVAILABLE",
@@ -975,7 +976,7 @@
         "photo_status": "model_unavailable"
       },
       "passed": true,
-      "elapsed_ms": 834.324
+      "elapsed_ms": 1034.497
     },
     {
       "id": "CORRUPT_PHOTO",
@@ -990,7 +991,75 @@
         "photo_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 107.395
+      "elapsed_ms": 123.903
+    },
+    {
+      "id": "AUDIO_AGREES",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "statement_cited": true
+      },
+      "observed": {
+        "decision": "covered",
+        "route": "automatic",
+        "statement_cited": true
+      },
+      "passed": true,
+      "elapsed_ms": 12.437
+    },
+    {
+      "id": "AUDIO_DENIES_COLLISION",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "signals": [
+          "statement_denies_collision"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "signals": [
+          "statement_denies_collision"
+        ]
+      },
+      "passed": true,
+      "elapsed_ms": 4.215
+    },
+    {
+      "id": "AUDIO_LOCATION_CONFLICT",
+      "expected": {
+        "route": "human_review",
+        "signals": [
+          "statement_location_mismatch"
+        ]
+      },
+      "observed": {
+        "route": "human_review",
+        "signals": [
+          "statement_location_mismatch"
+        ]
+      },
+      "passed": true,
+      "elapsed_ms": 4.754
+    },
+    {
+      "id": "AUDIO_MISSING",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "rule": "statement_evidence_review"
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "rule": "statement_evidence_review"
+      },
+      "passed": true,
+      "elapsed_ms": 3.804
     }
   ],
   "multimodal": {

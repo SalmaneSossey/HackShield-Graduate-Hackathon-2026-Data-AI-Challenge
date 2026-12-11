@@ -180,3 +180,25 @@ class ReviewScreenTests(unittest.TestCase):
             self.assertIn("Save review as JSON", page)
             self.assertNotIn("Save review as JSON", (out / "CLM-SYN-001.html").read_text(encoding="utf-8"))
             self.assertTrue((out / "index.html").is_file())
+
+
+class AudioTests(unittest.TestCase):
+    def test_statement_facts(self):
+        from vericlaim.audio import extract_facts
+        french = extract_facts("Une voiture m'a percuté à l'arrière gauche le 17 novembre 2026.")
+        self.assertEqual((french["zones"], french["mentions_collision"], french["statement_date"]),
+                         (["left", "rear", "side"], True, "2026-11-17"))
+        darija = extract_facts("واحد الطوموبيل ضربني من اللور")
+        self.assertEqual((darija["zones"], darija["mentions_collision"]), (["rear"], True))
+        denial = extract_facts("ماكانش شي اصطدام، غير الموطور تخسر")
+        self.assertTrue(denial["denies_collision"] and denial["mentions_mechanical"])
+        english = extract_facts("I was hit on the front right door on November 3, 2026.")
+        self.assertEqual((english["zones"], english["statement_date"]), (["front", "right", "side"], "2026-11-03"))
+        amazigh = extract_facts("ikkat yi tomobil g tawwurt n zelmad")
+        self.assertEqual(amazigh["zones"], ["left", "side"])
+
+    def test_audio_checks(self):
+        for check_id in ("AUDIO_AGREES", "AUDIO_DENIES_COLLISION", "AUDIO_LOCATION_CONFLICT", "AUDIO_MISSING"):
+            with self.subTest(check_id=check_id):
+                result = run_check(check_id, DATA_ROOT)
+                self.assertEqual(result["observed"], result["expected"])
