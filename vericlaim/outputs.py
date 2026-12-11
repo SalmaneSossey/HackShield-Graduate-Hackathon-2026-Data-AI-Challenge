@@ -127,6 +127,8 @@ def faithful(text, decision, template):
     numbers = lambda t: set(re.findall(r"\d[\d  ]*\d(?:,\d+)?\s*€|\b\d{4}-\d{2}-\d{2}\b|\bC-0\d\b", t))
     if any(fact not in text for fact in _required_facts(decision)):
         return False
+    if any(quote not in text for quote in re.findall(r"« (.+?) »", template)):   # clause wording must stay verbatim
+        return False
     return numbers(text) <= numbers(template)
 
 
@@ -139,21 +141,24 @@ def llm_letter(decision, template):
         from transformers import AutoModelForCausalLM, AutoTokenizer
     except ImportError:
         return template, None
-    if LLM_MODEL not in _llm:
-        tokenizer = AutoTokenizer.from_pretrained(LLM_MODEL)
-        model = AutoModelForCausalLM.from_pretrained(LLM_MODEL, torch_dtype=torch.float32).eval()
-        _llm[LLM_MODEL] = (tokenizer, model)
-    tokenizer, model = _llm[LLM_MODEL]
-    messages = [
-        {"role": "system", "content": "Tu es un gestionnaire de sinistres. Réécris la lettre en français, plus chaleureuse et claire, "
-                                      "en gardant exactement la même décision, les mêmes montants, la même référence et les mêmes "
-                                      "numéros de clauses. N'ajoute aucun fait, aucun montant, aucune date. Réponds uniquement par la lettre."},
-        {"role": "user", "content": template},
-    ]
-    inputs = tokenizer.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt")
-    with torch.inference_mode():
-        out = model.generate(inputs, max_new_tokens=400, do_sample=False)
-    text = tokenizer.decode(out[0][inputs.shape[1]:], skip_special_tokens=True).strip()
+    try:
+        if LLM_MODEL not in _llm:
+            tokenizer = AutoTokenizer.from_pretrained(LLM_MODEL)
+            model = AutoModelForCausalLM.from_pretrained(LLM_MODEL, dtype=torch.float32).eval()
+            _llm[LLM_MODEL] = (tokenizer, model)
+        tokenizer, model = _llm[LLM_MODEL]
+        messages = [
+            {"role": "system", "content": "Tu es un gestionnaire de sinistres. Réécris la lettre en français, plus chaleureuse et claire, "
+                                          "en gardant exactement la même décision, les mêmes montants, la même référence, les mêmes "
+                                          "numéros de clauses et le texte des clauses entre « » mot pour mot, sans le traduire. N'ajoute aucun fait, aucun montant, aucune date. Réponds uniquement par la lettre."},
+            {"role": "user", "content": template},
+        ]
+        encoded = tokenizer.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt", return_dict=True)
+        with torch.inference_mode():
+            out = model.generate(**encoded, max_new_tokens=400, do_sample=False)
+        text = tokenizer.decode(out[0][encoded["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+    except Exception:  # noqa: BLE001 - any LLM failure keeps the checked template letter
+        return template, None
     return (text, LLM_MODEL) if faithful(text, decision, template) else (template, None)
 
 
