@@ -16,38 +16,6 @@
     "reported_by": "policyholder"
   },
   {
-    "claim_id": "DEMO-ARY-01",
-    "policy_id": "DEMO-POL-01",
-    "incident": {
-      "date": "2026-11-17",
-      "type": "collision",
-      "description": "Choc arrière sur un parking."
-    },
-    "estimated_amount_eur": 1842,
-    "attachments": [
-      "../files/rear-smashed.svg",
-      "../files/estimate-scan.pdf",
-      "../files/ary-rear.wav"
-    ],
-    "reported_by": "policyholder"
-  },
-  {
-    "claim_id": "DEMO-ARY-02",
-    "policy_id": "DEMO-POL-01",
-    "incident": {
-      "date": "2026-09-20",
-      "type": "collision",
-      "description": "Front collision with a wall."
-    },
-    "estimated_amount_eur": 1400,
-    "attachments": [
-      "../files/front-dent.svg",
-      "../files/estimate-front.pdf",
-      "../files/ary-deny.wav"
-    ],
-    "reported_by": "policyholder"
-  },
-  {
     "claim_id": "DEMO-FR-01",
     "policy_id": "DEMO-POL-01",
     "incident": {
