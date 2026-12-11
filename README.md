@@ -18,7 +18,7 @@ VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It re
 
 ## Demo
 
-**Online:** https://naitelhaj-vericlaim.static.hf.space (replays results recorded from the real pipeline for every scenario; `python app/export_static.py OUT` rebuilds it). **Live, with your own files:**
+**Online:** https://vericlaim-argonath.vercel.app (mirror: https://naitelhaj-vericlaim.static.hf.space) (replays results recorded from the real pipeline for every scenario; `python app/export_static.py OUT` rebuilds it). **Live, with your own files:**
 
 ```bash
 python app/server.py               # then open http://localhost:8700  (no extra dependency)
