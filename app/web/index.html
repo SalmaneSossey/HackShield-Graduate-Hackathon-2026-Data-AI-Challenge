@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .inspect{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;gap:18px;align-items:start}
 .rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 96px);overflow:auto;padding-right:2px}
 .rail h3{margin:6px 4px 8px}
-.sc{all:unset;cursor:pointer;display:block;padding:11px 12px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.sc{all:unset;cursor:pointer;display:block;padding:10px 12px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
 .sc:hover{background:var(--panel)}
 .sc[aria-pressed=true]{background:var(--panel2);border-color:var(--line2)}
 .sc b{display:block;font-weight:500;font-size:14px}
@@ -114,7 +114,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ev{font:12px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.8);animation:pop .25s forwards;cursor:default}
 .ev.bad{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);border-color:var(--warn)}
 @keyframes pop{to{opacity:1;transform:none}}
-.why{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.why{display:none}
+.scnote{margin:0 0 12px;color:var(--mute);font-size:14px;min-height:1.5em}
+.fold{margin-top:14px;padding:0}
+.fold summary{cursor:pointer;list-style:none;padding:16px 18px;font-family:"Source Serif 4",Georgia,serif;text-transform:uppercase;letter-spacing:.08em;font-size:14px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";float:right;color:var(--mute)}
+.fold[open] summary::after{content:"–"}
+.fold>div{padding:0 18px 16px}
+#signals:not(:empty){margin-top:12px}
 .finding{padding:12px 0;border-top:1px solid var(--line)}
 .finding:first-of-type{border-top:0;padding-top:0}
 .finding code{font:12px "JetBrains Mono",monospace;color:var(--mute)}
@@ -151,7 +159,8 @@ label{font-size:13px;color:var(--mute);display:grid;gap:5px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .kpi b{display:block;font-size:38px;font-weight:400;line-height:1.1}
 .kpi span{color:var(--mute);font-size:13px}
-.resgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.resgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#weights .hbar{grid-template-columns:minmax(150px,230px) minmax(0,1fr) 44px}
 .hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
 .hbar .t{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
 .hbar .t i{display:block;height:100%;background:var(--photo);width:0;transition:width 1s}
@@ -170,7 +179,7 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
 @keyframes travel{from{left:-30%}to{left:100%}}
 .err{border-color:var(--bad)}
 @media (max-width:1200px){.inspect{grid-template-columns:230px minmax(0,1fr)}.side{grid-column:2;position:static}}
-@media (max-width:820px){.inspect{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.sc{min-width:200px;scroll-snap-align:start}.side{grid-column:1}.bench,.why,.resgrid{grid-template-columns:minmax(0,1fr)}.claimbar{grid-template-columns:repeat(2,minmax(0,1fr))}.claimbar>div:first-child{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.team{display:none}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.inspect{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.sc{min-width:170px;scroll-snap-align:start}.side{grid-column:1}.bench,.why,.resgrid{grid-template-columns:minmax(0,1fr)}.claimbar{grid-template-columns:repeat(2,minmax(0,1fr))}.claimbar>div:first-child{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.team{display:none}.grid3{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -189,6 +198,7 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
   <div class="inspect">
     <aside class="rail" id="rail"><h3><span class="pill-label">Scenarios</span></h3></aside>
     <section>
+      <p class="scnote" id="scnote"></p>
       <div class="claimbar" id="claimbar">
         <div data-ev="ev-form-incident-description"><div class="k">Declared</div><div class="v big" id="cDesc">Pick a scenario</div></div>
         <div data-ev="ev-form-incident-date"><div class="k">Incident</div><div class="v" id="cDate">—</div></div>
@@ -213,11 +223,9 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
           <div class="pf" id="voiceFacts"></div>
         </div>
       </div>
-      <div class="why">
-        <div class="card"><h4>Why: findings, each with its evidence</h4><div id="findings"><div class="empty">Run a scenario to see the reasoning.</div></div></div>
-        <div class="card"><h4>Fraud signals</h4><div id="signals"><div class="empty">—</div></div><h4 style="margin-top:16px">Contract clauses cited</h4><div id="clauses"></div></div>
-      </div>
-      <div class="card" style="margin-top:14px"><h4>EvidenceStore: the only input the arbiter receives</h4><div class="scroll"><table class="evtable" id="evtable"></table></div></div>
+      <div class="card" style="margin-top:14px"><h4>Why</h4><div id="findings"></div></div>
+      <details class="card fold"><summary>Contract clauses cited <span id="clauseCount"></span></summary><div id="clauses"></div></details>
+      <details class="card fold"><summary>EvidenceStore, the arbiter's only input <span id="evcount"></span></summary><div class="scroll"><table class="evtable" id="evtable"></table></div></details>
     </section>
     <aside class="side">
       <div class="card verdict" id="verdict">
@@ -231,11 +239,12 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
             <path d="M8 62a52 52 0 0 1 104 0" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/>
             <defs><linearGradient id="g"><stop offset="0" stop-color="#16c79a"/><stop offset=".55" stop-color="#1f6fff"/><stop offset=".75" stop-color="#ff2d3d"/></linearGradient></defs>
             <g class="needle" id="needle" style="transform:rotate(-90deg)"><line x1="60" y1="62" x2="60" y2="18" stroke="#eef0f3" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="62" r="5" fill="#eef0f3"/></g></svg>
-          <div><div class="k">Fraud risk</div><div class="v" id="risk">—</div><div class="calc">review at 0.70 · a signal is never proof</div></div>
+          <div><div class="k">Fraud risk</div><div class="v" id="risk">—</div><div class="calc">review from 0.70</div></div>
         </div>
+        <div id="signals"></div>
+        <div class="calc" id="timing" style="margin-top:12px"></div>
       </div>
-      <div class="card"><h4>Blind arbiter checks</h4><ul class="checks" id="checks"></ul></div>
-      <div class="card"><h4>Evidence racked <span id="evcount"></span></h4><div class="rack" id="rack"></div><div class="calc" id="timing" style="margin-top:10px"></div></div>
+      <div class="card"><h4>Arbiter checks</h4><ul class="checks" id="checks"></ul></div>
       <div class="card review" id="review" hidden><h4>Human in the loop</h4>
         <form id="reviewForm"><select id="outcome"><option>Covered</option><option>Not covered</option><option>Refer to fraud investigation</option><option>Request more evidence</option></select>
         <textarea id="note" rows="3" required placeholder="What you checked, for the audit trail"></textarea><button class="btn" type="submit">Record review</button></form>
@@ -246,7 +255,7 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
 
 <section id="results" class="view" hidden>
   <span class="pill-label">Results</span><h1>Measured, not promised</h1>
-  <p class="lede">Blind holdouts were written before their first run, with the code frozen and run once. The detector and the speech models are measured on public test sets.</p>
+  <p class="lede">Blind test sets, run once with the code frozen.</p>
   <div class="kpis" id="kpis"></div>
   <div class="resgrid">
     <div class="card"><h4>Decisions by test set</h4><div class="scroll"><table class="evtable" id="sets"></table></div></div>
@@ -258,16 +267,16 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
 
 <section id="how" class="view" hidden>
   <span class="pill-label">Architecture</span><h1>AI reads. Code decides.</h1>
-  <p class="lede">Models only turn files into evidence records with a source and a confidence. A deterministic arbiter that never sees the raw files decides from those records, and an audit replays every finding before anything leaves the system.</p>
+  <p class="lede">Models turn files into cited evidence. Fixed rules decide from that evidence alone, and an audit checks every citation.</p>
   <div class="flow">
-    <div class="station"><div class="pulse"></div><div class="n">input</div><b>Claim file</b><span>form, estimate as text, PDF or scan, photos, voice in any of four languages</span></div>
-    <div class="station"><div class="n">AI reads</div><b>Specialists</b><span>OCR · YOLOv8s trained on VehiDE · MMS language ID · Whisper, wav2vec2 Darija, MMS Amazigh</span></div>
-    <div class="station"><div class="n">contract</div><b>EvidenceStore</b><span>schema-validated; every record cites a file and a line, page or pixel box</span></div>
-    <div class="station"><div class="n">code decides</div><b>Blind arbiter</b><span>fixed rules over the store; it cannot open a file</span></div>
-    <div class="station"><div class="n">trust</div><b>Citation audit</b><span>invented or unsupported citations are rejected and sent to a person</span></div>
+    <div class="station"><b>Claim file</b><span>form, estimate, photos, voice</span></div>
+    <div class="station"><b>Specialists</b><span>OCR, damage detector, speech in 4 languages</span></div>
+    <div class="station"><b>EvidenceStore</b><span>every fact with its source</span></div>
+    <div class="station"><b>Blind arbiter</b><span>rules only, never the raw files</span></div>
+    <div class="station"><b>Citation audit</b><span>bad citation, sent to a person</span></div>
   </div>
   <div class="resgrid">
-    <div class="card"><h4>Fraud score: fixed, documented weights</h4><div id="weights"></div><p class="calc">Score is the capped sum. At 0.70 or more the claim goes to fraud review, from 0.30 to human review. A signal is never proof of fraud (clause C-04).</p></div>
+    <div class="card"><h4>Fraud score: fixed, documented weights</h4><div id="weights"></div><p class="calc">0.70 and above: fraud review. 0.30 to 0.70: a claims handler. A signal is never proof.</p></div>
     <div class="card"><h4>Always sent to a person</h4><ul style="margin:0;padding-left:18px;line-height:1.8">
       <li>missing, unreadable or ambiguous documents</li><li>photos or recordings that cannot be analysed</li><li>photos that show no damage</li>
       <li>any fraud signal</li><li>theft and glass (no clause in the contract)</li><li>unknown or incomplete policies</li><li>any citation-audit failure</li></ul></div>
@@ -316,9 +325,9 @@ document.querySelectorAll(".nav button").forEach(b => b.onclick = () => {
 async function init() {
   const scenarios = await (await fetch(STATIC ? "api/scenarios.json" : "/api/scenarios")).json();
   const rail = $("#rail");
-  rail.insertAdjacentHTML("beforeend", scenarios.map(s => `<button class="sc" data-id="${esc(s.id)}" aria-pressed="false"><b>${esc(s.title)}</b><span>${esc(s.note)}</span>
+  rail.insertAdjacentHTML("beforeend", scenarios.map(s => `<button class="sc" data-id="${esc(s.id)}" data-note="${esc(s.note)}" aria-pressed="false"><b>${esc(s.title)}</b>
     <div class="dots">${s.modalities.map(m => `<i class="dot" title="${esc(m)}" style="background:${MOD[m]}"></i>`).join("")}</div></button>`).join("")
-    + `<button class="sc own" id="ownBtn"><b>Submit your own claim</b><span>Your estimate, photos and voice note.</span></button>`);
+    + `<button class="sc own" id="ownBtn"><b>Submit your own claim</b></button>`);
   rail.querySelectorAll(".sc[data-id]").forEach(b => b.onclick = () => runScenario(b.dataset.id, b));
   $("#ownBtn").onclick = () => $("#drawer").hidden = false;
   if (STATIC) {
@@ -341,7 +350,7 @@ function resetBench(note) {
   $("#photoBody").innerHTML = `<div class="empty">Reading photos…</div>`;
   $("#docBody").innerHTML = `<div class="empty">Reading the estimate…</div>`;
   $("#voiceBody").innerHTML = `<div class="empty">Listening…</div>`;
-  for (const id of ["#photoFacts", "#docFacts", "#voiceFacts", "#rack", "#checks", "#signals", "#clauses", "#findings"]) $(id).innerHTML = "";
+  for (const id of ["#photoFacts", "#docFacts", "#voiceFacts", "#checks", "#signals", "#clauses", "#findings"]) $(id).innerHTML = "";
   $("#findings").innerHTML = `<div class="empty">${esc(note || "")}</div>`;
   $("#evtable").innerHTML = ""; $("#stamp").className = "stamp"; $("#stamp").textContent = "…";
   $("#route").textContent = ""; $("#amount").textContent = "—"; $("#calc").textContent = "Eligible amount"; $("#risk").textContent = "—";
@@ -351,10 +360,11 @@ function resetBench(note) {
 
 async function runScenario(id, button) {
   document.querySelectorAll(".sc").forEach(b => b.setAttribute("aria-pressed", b === button));
-  const note = button.querySelector("span").textContent;
+  const note = button.dataset.note || "";
+  $("#scnote").textContent = note;
   const voice = button.innerHTML.includes("var(--voice)");
   $("#voicePane").hidden = !voice;
-  resetBench(voice ? "Speech models load on the first voice claim; this can take ~20 s." : "");
+  resetBench();
   const my = ++runId;
   const res = STATIC ? await fetch(`api/run/${id}.json`) : await fetch("/api/run", {method: "POST", body: JSON.stringify({scenario: id})});
   const data = await res.json();
@@ -502,13 +512,8 @@ async function drawWave(url) {
 }
 
 async function showRack(store, my) {
-  const rack = $("#rack"), items = store.evidences.filter(e => e.source_type !== "contract");
-  $("#evcount").textContent = `· ${items.length} records`;
-  for (const e of items) {
-    const bad = (e.attributes?.status || "ok") !== "ok";
-    rack.insertAdjacentHTML("beforeend", `<span class="ev ${bad ? "bad" : ""}" data-ev="${esc(e.evidence_id)}" style="--c:${COLOR[e.source_type]}" title="${esc(e.claim)}">${esc(e.evidence_id.replace(/^ev-/, ""))}</span>`);
-    await sleep(45); if (my !== runId) return;
-  }
+  $("#evcount").textContent = `(${store.evidences.filter(e => e.source_type !== "contract").length} records)`;
+  await sleep(200);
 }
 
 const CHECKS = [
@@ -564,9 +569,10 @@ function cite(ref, ev) {
 function showWhy(data, ev) {
   const d = data.decision;
   if (!d) { $("#findings").innerHTML = `<div class="empty">${esc(data.error?.message)}</div>`; return; }
-  $("#findings").innerHTML = d.findings.map(f => `<div class="finding"><code>${esc(f.rule)}</code><p>${esc(f.text)}</p>${f.citations.map(r => cite(r, ev)).join("")}</div>`).join("");
+  $("#findings").innerHTML = d.findings.map(f => `<div class="finding"><p>${esc(f.text)}</p>${f.citations.map(r => cite(r, ev)).join("")}</div>`).join("");
   $("#signals").innerHTML = d.fraud_signals.length ? d.fraud_signals.map(s => `<div class="signal"><span>${esc(s.signal.replaceAll("_", " "))}</span><b>+${s.weight.toFixed(2)}</b><div class="bar"><i style="width:${s.weight * 100}%"></i></div></div>`).join("")
-    : `<div class="calc">No fraud signal fired.</div>`;
+    : "";
+  $("#clauseCount").textContent = `(${d.clause_ids.join(", ")})`;
   $("#clauses").innerHTML = Object.entries(d.sources).filter(([k]) => k.startsWith("C-")).map(([k, v]) => `<div class="clause" data-ev="${esc(k)}"><b>${esc(k)}</b>${esc(v.claim)}</div>`).join("");
   const cited = new Set(d.citations);
   $("#evtable").innerHTML = `<tr><th></th><th>Evidence</th><th>Says</th><th>Source</th><th>Conf.</th></tr>` + data.store.evidences.filter(e => e.source_type !== "contract").map(e =>
