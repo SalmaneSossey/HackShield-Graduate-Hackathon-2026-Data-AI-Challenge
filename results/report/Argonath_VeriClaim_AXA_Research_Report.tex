@@ -68,7 +68,7 @@ Argonath & Abderrahmane Naitelhaj\\
 For CLM-SYN-001, the form reported a lateral collision while parking. Line 5 of the repair estimate recorded \eur1,850. The policy was in force and covered the collision under C-01. Subtracting the \eur300 deductible under C-05 yielded an eligible amount of \textbf{\eur1,550}. The decision carries citations to the document, policy and deductible.
 
 \subheading{Artifact availability}
-The submission branch is \texttt{BRANCH\_Argonath}. This report verifies revision \texttt{1c52617}. The online inspection bench replays five recorded scenarios. The local server processes new uploads.
+The submission branch is \texttt{BRANCH\_Argonath}. This report verifies revision \texttt{1c52617}. Revision \texttt{eed37be} adds the draft letter, clause retrieval and optional LLM rewrite described in Section~2; 37/37 unit tests pass. The online inspection bench replays five recorded scenarios. The local server processes new uploads.
 
 \refs{\href{\repo/tree/BRANCH_Argonath}{Submission branch}\sep\href{\repo/commit/\rev}{Verified revision}\sep\href{\demo}{Hosted demonstration}\sep\href{\src/results/example-decision.json}{Example decision}}
 
@@ -103,6 +103,9 @@ Argonath added the Python CLI, photo, document and audio readers, policy and cit
 \refs{\href{\src/contracts/evidence-store.schema.json}{EvidenceStore schema}\sep\href{\src/vericlaim/decision.py}{Decision and audit code}\sep\href{\src/vericlaim/evaluate.py}{Evaluation code}}
 
 \clearpage
+\subheading{Draft letter, clause retrieval and optional LLM}
+After the audited decision, a deterministic generator drafts a French letter to the policyholder that quotes the cited clauses, the repair amount and deductible, or the documents still required. A BM25 search over the contract, queried with the claim's own facts, ranks the clauses; it placed the clauses the rules cite in its top three for 6/6 required citations on the public claims, 31/34 on holdout v1 and 20/23 on holdout v2. An optional local Qwen2.5-1.5B-Instruct model can rewrite the letter; a faithfulness check rejects any rewrite that drops or adds an amount, date, clause or claim reference, and the template letter is then kept. Neither component changes the decision.
+
 \section{Claim-level evaluation}
 The four public AXA claim cases~\cite{axa} were visible during development. The team also wrote and labelled two synthetic holdouts from the policy before their first runs. The table reports the first run of each holdout.
 

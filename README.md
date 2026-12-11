@@ -13,7 +13,7 @@ VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It re
 | Behaviour checks (missing / corrupt / contradictory inputs, model unavailable, injected citations) | 26 / 26 |
 | Damage detector on real photos (VehiDE official val) | mAP50 0.466, precision 0.55, recall 0.47 |
 | Speech, language detected automatically (public test clips) | language ID Darija 88%, Amazigh 96%, French 100%, English 100%; WER fr 0.17, en 0.03 |
-| Tests | 35 pass on a fresh clone with the base install |
+| Tests | 37 pass on a fresh clone with the base install |
 | Cost | €0 per claim: no paid API, everything runs locally on CPU |
 
 ## Demo
@@ -24,7 +24,7 @@ VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It re
 python app/server.py               # then open http://localhost:8700  (no extra dependency)
 ```
 
-An inspection bench in the browser: pick a scenario and watch the claim go through the specialists live. The photo gets its detector boxes, the estimate's OCR lines light up as fields are extracted, and a voice statement shows its waveform, the detected language and the transcript. Then the evidence is racked, the blind arbiter ticks its checks and stamps the decision with the amount and the fraud dial. Hover any citation to light up its source. Twelve scenarios cover the four official cases, a scanned estimate, a location conflict, a statement that agrees and one that denies the collision, and degraded inputs; **Submit your own claim** takes your estimate, car photos and a voice note in any of the four languages. Photos, OCR and speech need the optional installs above; without them those inputs are routed to review, as documented. Two real-photo scenarios appear when a few VehiDE photos are placed in `data/demo-photos/` (the dataset is not redistributed).
+An inspection bench in the browser: pick a scenario and watch the claim go through the specialists live. The photo gets its detector boxes, the estimate's OCR lines light up as fields are extracted, and a voice statement shows its waveform, the detected language and the transcript. Then the evidence is racked, the blind arbiter ticks its checks and stamps the decision with the amount and the fraud dial. Hover any citation to light up its source. Five scenarios cover real damage photos, a scanned and a typed PDF estimate, English and French voice statements, contradictions sent to fraud review and a corrupt photo sent to human review; **Submit your own claim** takes your estimate, car photos and a voice note in any of the four languages. Photos, OCR and speech need the optional installs above; without them those inputs are routed to review, as documented. Two real-photo scenarios appear when a few VehiDE photos are placed in `data/demo-photos/` (the dataset is not redistributed).
 
 | | |
 | :---: | :---: |
@@ -128,7 +128,7 @@ The first output is `covered / automatic` with `C-01` and `C-05`. Follow the €
 | `CLM-SYN-003` | Undetermined | Fraud review | High, 1.00 | `C-01`, `C-04` |
 | `CLM-SYN-004` | Excluded | Automatic | Low, 0.00 | `C-02` |
 
-The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 35/35 citations and supported 8/8 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 35 tests passed. The evaluation report records expected and observed outcomes for all 26 behavior checks, including 8 photo and document ones (text PDF, scanned PDF via OCR, photo without damage, location conflict, single medium signal, missing photo, unavailable model, corrupt photo) and 4 audio ones (statement agrees, denies the collision, contradicts the location, recording missing).
+The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 35/35 citations and supported 8/8 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 37 tests passed. The evaluation report records expected and observed outcomes for all 26 behavior checks, including 8 photo and document ones (text PDF, scanned PDF via OCR, photo without damage, location conflict, single medium signal, missing photo, unavailable model, corrupt photo) and 4 audio ones (statement agrees, denies the collision, contradicts the location, recording missing).
 
 Use the saved report for per-case wall and CPU timings, mean and nearest-rank p95 latency, and the fixture and test details. Latency measures in-process ingestion, policy loading, decision and validation. The estimated API cost is €0 per claim. [Evaluation JSON](results/evaluation.json) · [Generated decision](results/example-decision.json)
 
