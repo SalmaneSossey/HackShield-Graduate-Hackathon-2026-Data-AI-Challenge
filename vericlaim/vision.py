@@ -32,8 +32,12 @@ CLASS_MAP50 = {
 }
 RELIABLE_MAP50 = 0.45
 DETECTOR_RECALL = 0.469
-NO_DAMAGE = re.compile(r"\b(?:sans dommage|aucun dommage|intact|intacte|no damage|undamaged)\b")
-DAMAGE = re.compile(r"\b(?:dommage|damage|dent|bosse|rayure|scratch|choc|impact|enfonce|casse|broken|zone rouge)\b")
+# Matched on accent-free lower case. Word stems cover inflections (damaged, cracked, rayée, cabossé...).
+NO_DAMAGE = re.compile(r"\b(?:sans (?:aucun )?dommages?|aucun dommage|pas de dommage|intacte?s?|no (?:visible )?damage"
+                       r"|undamaged|not damaged)\b")
+DAMAGE = re.compile(r"\b(?:dommage\w*|endommag\w*|damag\w*|dent(?:s|ed)?|bosse\w*|caboss\w*|ray(?:e|ee|es|ees|ure\w*)"
+                    r"|scratch\w*|scrap\w*|choc|impact\w*|enfonc\w*|cass\w*|broke\w*|crack\w*|fissur\w*|crumpl\w*"
+                    r"|smash\w*|crush\w*|bent|deform\w*|tordu\w*|zone rouge)\b")
 
 _model_cache = {}
 

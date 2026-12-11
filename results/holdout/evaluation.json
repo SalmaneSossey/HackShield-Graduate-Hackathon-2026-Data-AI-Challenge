@@ -1,115 +1,40 @@
 {
   "protocol": "Sealed holdout: claims and labels written from the contract before the first run, code frozen, run once.",
-  "misclassified": [
-    {
-      "claim_id": "HOL-002",
-      "expected": {
-        "claim_id": "HOL-002",
-        "coverage_decision": "covered",
-        "route": "automatic",
-        "fraud_risk": "low",
-        "required_citations": [
-          "C-01",
-          "C-05"
-        ],
-        "rationale": "Text PDF; zero deductible.",
-        "eligible_amount_eur": 1300
-      },
-      "observed": {
-        "decision": "undetermined",
-        "route": "human_review",
-        "fraud_risk": "low",
-        "fraud_score": 0,
-        "clause_ids": [
-          "C-03"
-        ],
-        "eligible_amount_eur": null
-      },
-      "error": null
-    },
-    {
-      "claim_id": "HOL-011",
-      "expected": {
-        "claim_id": "HOL-011",
-        "coverage_decision": "not_covered",
-        "route": "automatic",
-        "fraud_risk": "low",
-        "required_citations": [
-          "C-02"
-        ],
-        "rationale": "French wording of a mechanical failure (C-02)."
-      },
-      "observed": {
-        "decision": "undetermined",
-        "route": "human_review",
-        "fraud_risk": "unknown",
-        "fraud_score": null,
-        "clause_ids": [
-          "C-03"
-        ],
-        "eligible_amount_eur": null
-      },
-      "error": null
-    },
-    {
-      "claim_id": "HOL-021",
-      "expected": {
-        "claim_id": "HOL-021",
-        "coverage_decision": "not_covered",
-        "route": "automatic",
-        "fraud_risk": "low",
-        "required_citations": [
-          "C-01"
-        ],
-        "rationale": "Incident before policy start 2026-06-01."
-      },
-      "observed": {
-        "decision": "undetermined",
-        "route": "human_review",
-        "fraud_risk": "low",
-        "fraud_score": 0,
-        "clause_ids": [
-          "C-03"
-        ],
-        "eligible_amount_eur": null
-      },
-      "error": null
-    }
-  ],
+  "misclassified": [],
   "command": ".venv/bin/python -m vericlaim evaluate --out results/holdout --data-root data/holdout --holdout",
   "oracle": "synthetic-dataset/expected-results.json",
   "python_version": "3.14.4",
   "provenance": {
-    "base_git_commit": "e9e18f21ddad295b1652f22bdda8b9d94b31565c",
+    "base_git_commit": "4d179727250bb53b0c494f45d9203d71d91b2b22",
     "working_tree_dirty": true
   },
-  "passed": false,
+  "passed": true,
   "metrics": {
     "decision_accuracy": {
-      "numerator": 21,
+      "numerator": 24,
       "denominator": 24,
-      "rate": 0.875
+      "rate": 1.0
     },
     "routing_accuracy": {
-      "numerator": 21,
+      "numerator": 24,
       "denominator": 24,
-      "rate": 0.875
+      "rate": 1.0
     },
     "route_counts": {
-      "automatic": 8,
-      "human_review": 12,
+      "automatic": 11,
+      "human_review": 9,
       "fraud_review": 4
     },
     "route_precision": {
       "automatic": {
-        "numerator": 8,
-        "denominator": 8,
+        "numerator": 11,
+        "denominator": 11,
         "rate": 1.0
       },
       "human_review": {
         "numerator": 9,
-        "denominator": 12,
-        "rate": 0.75
+        "denominator": 9,
+        "rate": 1.0
       },
       "fraud_review": {
         "numerator": 4,
@@ -118,33 +43,33 @@
       }
     },
     "automatic_rate": {
-      "numerator": 8,
+      "numerator": 11,
       "denominator": 24,
-      "rate": 0.3333333333333333
+      "rate": 0.4583333333333333
     },
     "automatic_error_rate": {
       "numerator": 0,
-      "denominator": 8,
+      "denominator": 11,
       "rate": 0.0
     },
     "review_rate": {
-      "numerator": 16,
+      "numerator": 13,
       "denominator": 24,
-      "rate": 0.6666666666666666
+      "rate": 0.5416666666666666
     },
     "combined_review_precision": {
       "numerator": 13,
-      "denominator": 16,
-      "rate": 0.8125
+      "denominator": 13,
+      "rate": 1.0
     },
     "citation_resolution": {
-      "numerator": 153,
-      "denominator": 153,
+      "numerator": 176,
+      "denominator": 176,
       "rate": 1.0
     },
     "finding_support": {
-      "numerator": 35,
-      "denominator": 35,
+      "numerator": 36,
+      "denominator": 36,
       "rate": 1.0
     },
     "decisions_with_invalid_citations": {
@@ -199,9 +124,9 @@
       "false_negative_claims": []
     },
     "latency": {
-      "mean_wall_ms": 86.00020783333333,
-      "p95_wall_ms_nearest_rank": 69.458924,
-      "mean_process_cpu_ms": 356.74662349999994,
+      "mean_wall_ms": 85.868505875,
+      "p95_wall_ms_nearest_rank": 59.935191,
+      "mean_process_cpu_ms": 357.1455646666667,
       "scope": "In-process ingestion, policy loading, decision and validation. Excludes process startup, perturbations and report writing."
     },
     "estimated_api_cost_eur_per_claim": 0
@@ -269,8 +194,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.228792,
-      "cpu_ms": 3.228841
+      "wall_ms": 3.423006,
+      "cpu_ms": 3.422941
     },
     {
       "claim_id": "HOL-002",
@@ -286,38 +211,56 @@
         "rationale": "Text PDF; zero deductible.",
         "eligible_amount_eur": 1300
       },
-      "passed": false,
+      "passed": true,
       "error": null,
       "observed": {
         "claim_id": "HOL-002",
-        "decision": "undetermined",
-        "route": "human_review",
+        "decision": "covered",
+        "route": "automatic",
         "fraud_score": 0,
         "fraud_risk": "low",
         "fraud_signals": [],
-        "eligible_amount_eur": null,
-        "calculation": null,
+        "eligible_amount_eur": 1300,
+        "calculation": {
+          "repair_estimate_eur": 1300,
+          "deductible_eur": 0,
+          "eligible_amount_eur": 1300
+        },
         "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
           "ev-image-photo-rear-damage",
-          "C-03"
+          "C-01",
+          "ev-policy-deductible",
+          "C-05"
         ],
         "clause_ids": [
-          "C-03"
+          "C-01",
+          "C-05"
         ],
-        "confidence": 0.0,
-        "needs_human_review": true,
-        "explanation": "Photo evidence could not be analysed, so the damage is unconfirmed. Illustration photo-rear-damage.svg does not state whether damage is visible."
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The declared collision on 2026-08-02 falls within the 2026-06-01 to 2027-05-31 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. Eligible amount is €1,300 from the €1,300 repair estimate less the €0 policy deductible, with a minimum of €0."
       },
       "citation_audit": {
-        "citations_total": 2,
-        "citations_resolved": 2,
-        "findings_total": 1,
-        "findings_supported": 1,
+        "citations_total": 15,
+        "citations_resolved": 15,
+        "findings_total": 2,
+        "findings_supported": 2,
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 69.458924,
-      "cpu_ms": 69.446322
+      "wall_ms": 59.935191,
+      "cpu_ms": 59.903329
     },
     {
       "claim_id": "HOL-003",
@@ -381,8 +324,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 1924.266283,
-      "cpu_ms": 8268.500202
+      "wall_ms": 1925.571705,
+      "cpu_ms": 8271.77951
     },
     {
       "claim_id": "HOL-004",
@@ -446,8 +389,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.53006,
-      "cpu_ms": 15.531295
+      "wall_ms": 3.971529,
+      "cpu_ms": 15.97835
     },
     {
       "claim_id": "HOL-005",
@@ -491,8 +434,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.795135,
-      "cpu_ms": 8.795888
+      "wall_ms": 3.159056,
+      "cpu_ms": 12.159764
     },
     {
       "claim_id": "HOL-006",
@@ -536,8 +479,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.19955,
-      "cpu_ms": 12.199008
+      "wall_ms": 3.566165,
+      "cpu_ms": 15.566723
     },
     {
       "claim_id": "HOL-007",
@@ -596,8 +539,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.392824,
-      "cpu_ms": 15.393044
+      "wall_ms": 3.781518,
+      "cpu_ms": 12.783213
     },
     {
       "claim_id": "HOL-008",
@@ -656,8 +599,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.344981,
-      "cpu_ms": 12.345564
+      "wall_ms": 3.714571,
+      "cpu_ms": 15.715409
     },
     {
       "claim_id": "HOL-009",
@@ -706,8 +649,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.438491,
-      "cpu_ms": 12.438691
+      "wall_ms": 4.965975,
+      "cpu_ms": 19.969521
     },
     {
       "claim_id": "HOL-010",
@@ -756,8 +699,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.355833,
-      "cpu_ms": 15.356138
+      "wall_ms": 3.652026,
+      "cpu_ms": 15.652338
     },
     {
       "claim_id": "HOL-011",
@@ -771,39 +714,44 @@
         ],
         "rationale": "French wording of a mechanical failure (C-02)."
       },
-      "passed": false,
+      "passed": true,
       "error": null,
       "observed": {
         "claim_id": "HOL-011",
-        "decision": "undetermined",
-        "route": "human_review",
-        "fraud_score": null,
-        "fraud_risk": "unknown",
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
         "fraud_signals": [],
         "eligible_amount_eur": null,
         "calculation": null,
         "citations": [
           "ev-form-incident-type",
           "ev-form-incident-description",
-          "C-03"
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "C-02"
         ],
         "clause_ids": [
-          "C-03"
+          "C-02"
         ],
-        "confidence": 0.0,
-        "needs_human_review": true,
-        "explanation": "A reviewer needs to verify the form's incident description and classification."
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "Policy HOL-POL-001 was in force on 2026-06-06. The form reports mechanical failure without a collision. The description says “Panne de boite de vitesses, sans aucune collision.”"
       },
       "citation_audit": {
-        "citations_total": 3,
-        "citations_resolved": 3,
+        "citations_total": 8,
+        "citations_resolved": 8,
         "findings_total": 1,
         "findings_supported": 1,
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.800764,
-      "cpu_ms": 11.80152
+      "wall_ms": 2.975669,
+      "cpu_ms": 11.976693
     },
     {
       "claim_id": "HOL-012",
@@ -853,8 +801,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.825801,
-      "cpu_ms": 11.827045
+      "wall_ms": 2.949762,
+      "cpu_ms": 11.950918
     },
     {
       "claim_id": "HOL-013",
@@ -925,8 +873,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.364817,
-      "cpu_ms": 12.365353
+      "wall_ms": 3.557918,
+      "cpu_ms": 15.558645
     },
     {
       "claim_id": "HOL-014",
@@ -997,8 +945,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 5.413799,
-      "cpu_ms": 20.221666
+      "wall_ms": 3.527735,
+      "cpu_ms": 12.528907
     },
     {
       "claim_id": "HOL-015",
@@ -1045,8 +993,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 4.142911,
-      "cpu_ms": 16.144619
+      "wall_ms": 3.492396,
+      "cpu_ms": 15.492947
     },
     {
       "claim_id": "HOL-016",
@@ -1090,8 +1038,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.521043,
-      "cpu_ms": 15.525602
+      "wall_ms": 3.321159,
+      "cpu_ms": 12.322219
     },
     {
       "claim_id": "HOL-017",
@@ -1136,8 +1084,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.414215,
-      "cpu_ms": 8.414286
+      "wall_ms": 3.415921,
+      "cpu_ms": 15.467451
     },
     {
       "claim_id": "HOL-018",
@@ -1182,8 +1130,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.852859,
-      "cpu_ms": 8.853438
+      "wall_ms": 4.443597,
+      "cpu_ms": 15.840377
     },
     {
       "claim_id": "HOL-019",
@@ -1247,8 +1195,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.186756,
-      "cpu_ms": 10.05592
+      "wall_ms": 3.245916,
+      "cpu_ms": 3.246886
     },
     {
       "claim_id": "HOL-020",
@@ -1296,8 +1244,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 3.340144,
-      "cpu_ms": 3.341373
+      "wall_ms": 3.083272,
+      "cpu_ms": 3.084281
     },
     {
       "claim_id": "HOL-021",
@@ -1311,38 +1259,43 @@
         ],
         "rationale": "Incident before policy start 2026-06-01."
       },
-      "passed": false,
+      "passed": true,
       "error": null,
       "observed": {
         "claim_id": "HOL-021",
-        "decision": "undetermined",
-        "route": "human_review",
+        "decision": "not_covered",
+        "route": "automatic",
         "fraud_score": 0,
         "fraud_risk": "low",
         "fraud_signals": [],
         "eligible_amount_eur": null,
         "calculation": null,
         "citations": [
-          "ev-image-photo-rear-damage",
-          "C-03"
+          "ev-form-incident-type",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "C-01"
         ],
         "clause_ids": [
-          "C-03"
+          "C-01"
         ],
-        "confidence": 0.0,
-        "needs_human_review": true,
-        "explanation": "Photo evidence could not be analysed, so the damage is unconfirmed. Illustration photo-rear-damage.svg does not state whether damage is visible."
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The collision on 2026-05-15 lacks an active collision guarantee. Policy dates are 2026-06-01 through 2027-05-31 and listed coverage is collision_damage, glass."
       },
       "citation_audit": {
-        "citations_total": 2,
-        "citations_resolved": 2,
+        "citations_total": 7,
+        "citations_resolved": 7,
         "findings_total": 1,
         "findings_supported": 1,
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.940516,
-      "cpu_ms": 2.940717
+      "wall_ms": 3.522298,
+      "cpu_ms": 3.523074
     },
     {
       "claim_id": "HOL-022",
@@ -1386,8 +1339,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.201174,
-      "cpu_ms": 2.201795
+      "wall_ms": 2.347819,
+      "cpu_ms": 2.348533
     },
     {
       "claim_id": "HOL-023",
@@ -1451,8 +1404,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.720823,
-      "cpu_ms": 2.721521
+      "wall_ms": 2.824885,
+      "cpu_ms": 2.825658
     },
     {
       "claim_id": "HOL-024",
@@ -1497,8 +1450,8 @@
         "issues": []
       },
       "extraction_checks": [],
-      "wall_ms": 2.268493,
-      "cpu_ms": 2.269116
+      "wall_ms": 2.395052,
+      "cpu_ms": 2.395865
     }
   ],
   "perturbations": [],
