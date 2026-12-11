@@ -452,7 +452,6 @@ def evaluation_page():
                         f'<span class="pill neutral">mAP50 {detector["mAP50"]:.3f}</span><span class="pill neutral">precision {detector["precision"]:.2f}</span>'
                         f'<span class="pill neutral">recall {detector["recall"]:.2f}</span></div>', unsafe_allow_html=True)
             st.bar_chart({k: round(v, 3) for k, v in sorted(detector["per_class_mAP50"].items(), key=lambda kv: -kv[1])}, horizontal=True, color="#f26522")
-    comparison = _load("results/detector-comparison.json")
     audio = _load("results/audio-metrics.json")
     if audio:
         with b:
@@ -460,11 +459,6 @@ def evaluation_page():
             st.dataframe([{"language": k.capitalize(), "clips": v["clips"], "language ID": f"{v['language_id_accuracy']:.0%}",
                            "WER": v["wer"], "CER": v["cer"], "latency s": v["mean_latency_s"]} for k, v in audio["languages"].items()],
                          use_container_width=True, hide_index=True)
-    if comparison:
-        st.markdown('<div class="section"><h4>Detectors compared on the same 2,324 VehiDE photos</h4></div>', unsafe_allow_html=True)
-        st.dataframe([{"model": k, "mAP50": round(v["mAP50"], 3), "mAP50-95": round(v["mAP50_95"], 3), "precision": round(v["precision"], 3),
-                       "recall": round(v["recall"], 3), "GPU ms": round(v["inference_ms"], 1)} for k, v in comparison["results"].items()],
-                     use_container_width=True, hide_index=True)
     st.markdown("""<div class="card"><h4>Limits we measured and those we did not</h4>
 <ul><li>Holdouts were written by our team: they test new wording and formats, not real claims.</li>
 <li>Fraud labels measure the review route on staged contradictions, not confirmed fraud.</li>
