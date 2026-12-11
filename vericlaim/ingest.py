@@ -4,7 +4,10 @@ import re
 from pathlib import Path
 
 from .evidence import DATA_ROOT, VeriClaimError, evidence, read_json, valid_amount, valid_date, validate_store
+from .documents import DocumentError, extract_fields, read_lines
 from .policy import index_contract
+from .vision import IMAGE_SUFFIXES, read_photos
+from .zones import zones_in
 
 CLAIMS = "synthetic-dataset/claims.json"
 POLICIES = "synthetic-dataset/policies.json"
@@ -66,7 +69,7 @@ def _form_evidence(form, ref, standalone):
             type_ref = f"{ref}/incident/description"
     amount = incident.get("estimated_amount_eur") if standalone else form.get("estimated_amount_eur")
     amount_ref = f"{ref}/incident" if standalone else ref
-    return [
+    items = [
         field("ev-form-incident-date", "form", f"{ref}/incident/date", "Declared incident date",
               "incident_date", incident.get("date"), valid_date),
         field("ev-form-incident-type", "form", type_ref, "Declared incident type",
@@ -76,6 +79,10 @@ def _form_evidence(form, ref, standalone):
         field("ev-form-estimate-amount", "form", f"{amount_ref}/estimated_amount_eur", "Form estimate (EUR)",
               "amount_eur", amount, valid_amount),
     ]
+    zones = zones_in(description)
+    if items[2]["attributes"]["status"] == "ok" and zones:
+        items[2]["attributes"]["zones"] = zones
+    return items
 
 
 def _policy_evidence(data_root, form, form_ref, standalone):
@@ -111,50 +118,51 @@ def _document_status(ref, status, detail, **attributes):
     return evidence(DOCUMENT_ID, "pdf", ref, detail, status=status, **attributes)
 
 
+FIELD_SPECS = (
+    ("amount", "Repair estimate (EUR)", "amount_eur", valid_amount),
+    ("date", "Repair estimate date", "estimate_date", valid_date),
+)
+
+
 def _extract_document(path, ref, attachment_ref):
     try:
-        text = path.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return [_document_status(attachment_ref, "missing", "The referenced repair document is missing.",
-                                 attachment=ref)]
-    except (OSError, UnicodeError):
-        return [_document_status(attachment_ref, "unreadable", "The referenced repair document could not be read.",
-                                 attachment=ref)]
-
+        lines, method = read_lines(path, ref)
+    except DocumentError as exc:
+        return [_document_status(attachment_ref if exc.status == "missing" else ref, exc.status, str(exc), attachment=ref)]
+    parsed = extract_fields(lines)
     fields = []
-    for suffix, header, label, key, pattern, convert, valid in (
-        ("amount", "Montant total TTC", "Repair estimate (EUR)", "amount_eur", r"([0-9]+)\s+EUR", int, valid_amount),
-        ("date", "Date du devis", "Repair estimate date", "estimate_date", r"(\d{4}-\d{2}-\d{2})", str, valid_date),
-    ):
-        lines = [(number, line) for number, line in enumerate(text.splitlines(), 1)
-                 if line.partition(":")[0].strip() == header]
-        field_ref = ref
-        value = None if not lines else ""
-        if len(lines) == 1:
-            number, line = lines[0]
-            field_ref = f"{ref}#L{number}"
-            match = re.fullmatch(pattern, line.partition(":")[2].strip())
-            if match:
-                try:
-                    value = convert(match[1])
-                except ValueError:
-                    value = ""
-        fields.append(field(f"ev-pdf-estimate-{suffix}", "pdf", field_ref, label, key, value, valid))
+    for name, label, key, valid in FIELD_SPECS:
+        found = parsed[name]
+        value = found["value"] if found["status"] == "ok" else (None if found["status"] == "missing" else "")
+        item = field(f"ev-pdf-estimate-{name}", "pdf", found["ref"] or ref, label, key, value, valid)
+        if found["status"] == "ok":
+            item["confidence"] = found["confidence"]
+            item["attributes"].update(extraction=method, source_text=found["text"])
+        fields.append(item)
+    zone = parsed["zone"]
+    if zone["status"] == "ok":
+        fields.append(evidence("ev-pdf-estimate-zone", "pdf", zone["ref"],
+                               f"Repair estimate damage area: {zone['text']}", confidence=zone["confidence"],
+                               status="ok", zones=zone["value"], extraction=method, source_text=zone["text"]))
 
     complete = all(item["attributes"]["status"] == "ok" for item in fields)
+    detail = {"text": "text file", "pdf_text_layer": "PDF text layer", "ocr": "OCR"}.get(method, method)
     if complete:
-        status = _document_status(ref, "ok", "The repair document contains one amount and one date.")
+        status = _document_status(ref, "ok", f"The repair document ({detail}) contains one amount and one date.",
+                                  extraction=method)
     else:
-        status = _document_status(ref, "malformed", "The repair document lacks a usable, unique amount or date.")
+        status = _document_status(ref, "malformed", "The repair document lacks a usable, unique amount or date.",
+                                  extraction=method)
     return [status, *fields]
 
 
-def _repair_evidence(data_root, form, form_ref, form_path):
+def _attachments(form, form_ref):
+    """Split the attachment manifest into documents and photos: [(path, ref, kind)]."""
     manifest_ref = f"{form_ref}/attachments"
     attachments = form.get("attachments", [])
     if not isinstance(attachments, list):
         raise VeriClaimError(f"{manifest_ref} must be an array")
-    documents = []
+    documents, photos, invalid = [], [], []
     for index, attachment in enumerate(attachments):
         attachment_ref = f"{manifest_ref}/{index}"
         if isinstance(attachment, dict):
@@ -164,24 +172,49 @@ def _repair_evidence(data_root, form, form_ref, form_path):
         else:
             path, kind = attachment, None
         if not nonempty_text(path):
-            return [_document_status(attachment_ref, "malformed", "The attachment path is invalid.")]
+            invalid.append(attachment_ref)
+            continue
         suffix = Path(path).suffix.lower()
-        if kind in ("pdf", "document") or (kind is None and suffix in (".txt", ".pdf")):
+        if kind in ("pdf", "document", "estimate") or (kind is None and suffix in (".txt", ".pdf")):
             documents.append((path, attachment_ref))
+        elif kind in ("image", "photo") or (kind is None and suffix in IMAGE_SUFFIXES):
+            photos.append((path, attachment_ref))
+    return manifest_ref, documents, photos, invalid
+
+
+def _resolve(data_root, form_path, path):
+    resolved = (form_path.parent / path).resolve()
+    if Path(path).is_absolute() or not resolved.is_relative_to(data_root):
+        return None
+    return resolved
+
+
+def _repair_evidence(data_root, form, form_ref, form_path):
+    manifest_ref, documents, _, invalid = _attachments(form, form_ref)
+    if invalid:
+        return [_document_status(invalid[0], "malformed", "The attachment path is invalid.")]
     if not documents:
         return [_document_status(manifest_ref, "missing", "No repair document is listed in the form.")]
     if len(documents) > 1:
         return [_document_status(manifest_ref, "ambiguous", "More than one repair document is listed.")]
 
     path, attachment_ref = documents[0]
-    resolved = (form_path.parent / path).resolve()
-    if Path(path).is_absolute() or not resolved.is_relative_to(data_root):
+    resolved = _resolve(data_root, form_path, path)
+    if resolved is None:
         return [_document_status(attachment_ref, "invalid_input", "Attachment must resolve inside the fixture data root.")]
     ref = resolved.relative_to(data_root).as_posix()
-    if resolved.suffix.lower() != ".txt":
-        return [_document_status(attachment_ref, "unsupported", "Only the supplied text repair-document format is supported.",
-                                 attachment=ref)]
     return _extract_document(resolved, ref, attachment_ref)
+
+
+def _photo_evidence(data_root, form, form_ref, form_path):
+    _, _, photos, _ = _attachments(form, form_ref)
+    resolved = []
+    for path, attachment_ref in photos:
+        target = _resolve(data_root, form_path, path)
+        if target is None:
+            raise VeriClaimError(f"{attachment_ref}: attachment must resolve inside the fixture data root")
+        resolved.append((target, target.relative_to(data_root).as_posix()))
+    return read_photos(resolved)
 
 
 def ingest(claim_id, data_root=DATA_ROOT):
@@ -190,6 +223,7 @@ def ingest(claim_id, data_root=DATA_ROOT):
     items = [
         *_form_evidence(form, form_ref, standalone),
         *_repair_evidence(data_root, form, form_ref, form_path),
+        *_photo_evidence(data_root, form, form_ref, form_path),
         *_policy_evidence(data_root, form, form_ref, standalone),
         *index_contract(data_root),
     ]

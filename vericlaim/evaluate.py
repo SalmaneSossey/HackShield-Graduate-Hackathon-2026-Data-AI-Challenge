@@ -12,7 +12,11 @@ from time import perf_counter_ns, process_time_ns
 from .decision import FRAUD_THRESHOLD, audit_decision, decide
 from .evidence import DATA_ROOT, ROOT, VeriClaimError, read_json
 from .ingest import ingest
+from .documents import ocr_available
 from .verification import CHECKS, run_check
+from .vision import model_available, model_path
+
+DETECTOR_METRICS = ROOT / "results" / "vehide-detector-metrics.json"
 
 ORACLE = "synthetic-dataset/expected-results.json"
 EXTRACTION_FIELDS = {
@@ -153,6 +157,23 @@ def _summary(cases):
     }
 
 
+def _multimodal():
+    detector = read_json(DETECTOR_METRICS) if DETECTOR_METRICS.is_file() else None
+    return {
+        "damage_model": {"path": str(model_path().relative_to(ROOT)) if model_path().is_relative_to(ROOT) else str(model_path()),
+                         "available": model_available()},
+        "ocr_available": ocr_available(),
+        "detector_validation": None if detector is None else {
+            "dataset": "VehiDE official validation split (not used for training)",
+            "images": detector.get("val_images"),
+            **{key: detector.get(key) for key in ("model", "mAP50", "mAP50_95", "precision", "recall", "per_class_mAP50")},
+            "gpu_inference_ms_per_image": detector.get("speed_ms_per_image", {}).get("inference"),
+        },
+        "degradation": "A missing, unreadable or unanalysable photo or document, a missing model or a missing OCR engine "
+                       "produces a non-ok evidence status; the claim is routed to human review, never decided on it.",
+    }
+
+
 def _write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
 
@@ -182,8 +203,9 @@ def evaluate(data_root, out):
         "metrics": _summary(cases),
         "cases": cases,
         "perturbations": perturbations,
+        "multimodal": _multimodal(),
         "unavailable_metrics": ["Independent holdout accuracy", "Confirmed-fraud precision, recall and F1",
-                                "Image/PDF OCR extraction and model availability metrics"],
+                                "Photo-level damage accuracy on real claims (the detector is measured on VehiDE only)"],
     }
     out.mkdir(parents=True, exist_ok=True)
     _write_json(out / "evaluation.json", report)

@@ -1,0 +1,33 @@
+{
+  "model": "yolov8s.pt",
+  "epochs": 40,
+  "val_source": "official val split",
+  "train_images": 11621,
+  "val_images": 2324,
+  "conversion": {
+    "kept_boxes": 36044,
+    "dropped_boxes": 5,
+    "missing_images": 0,
+    "corrupt_images": 16,
+    "unknown_class": 0
+  },
+  "mAP50": 0.46570542230868794,
+  "mAP50_95": 0.278114024562029,
+  "precision": 0.546591924300896,
+  "recall": 0.4690496618357341,
+  "per_class_mAP50": {
+    "scratch": 0.28595566404510053,
+    "dent": 0.2509337871000691,
+    "crack": 0.29222845348828674,
+    "broken_light": 0.5248587457725583,
+    "missing_part": 0.6365128629574519,
+    "puncture": 0.48446501744603127,
+    "broken_glass": 0.7849834253513178
+  },
+  "speed_ms_per_image": {
+    "preprocess": 1.4585806899357852,
+    "inference": 21.79671631396642,
+    "loss": 0.0005748716626106941,
+    "postprocess": 0.6307474539129925
+  }
+}

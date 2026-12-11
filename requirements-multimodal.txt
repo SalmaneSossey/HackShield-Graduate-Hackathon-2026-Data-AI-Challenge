@@ -1,0 +1,9 @@
+# Versions verified with Python 3.14 on CPU (torch from https://download.pytorch.org/whl/cpu).
+pypdf==7.3.1
+pillow==13.0.0
+pypdfium2==5.15.2
+rapidocr==3.10.1
+onnxruntime==1.32.0
+ultralytics==8.4.234
+torch==2.15.0
+torchvision==0.29.2

@@ -4,6 +4,7 @@ import re
 
 from .evidence import EvidenceError, VeriClaimError, valid_amount, valid_date, validate_store
 from .policy import clause_index, supports_clause
+from .zones import compatible, valid_zones
 
 FORM_TYPE = "ev-form-incident-type"
 FORM_DESCRIPTION = "ev-form-incident-description"
@@ -17,8 +18,21 @@ COVERAGE = "ev-policy-coverage"
 START = "ev-policy-effective-from"
 END = "ev-policy-effective-to"
 DEDUCTIBLE = "ev-policy-deductible"
+REPAIR_ZONE = "ev-pdf-estimate-zone"
 FRAUD_THRESHOLD = 0.70
 SIGNAL_WEIGHT = 0.70
+# Each fraud signal carries a fixed, documented weight; the score is their capped sum.
+# Hard contradictions (amount, chronology) reach the review threshold alone, as clause C-04
+# requires. Location mismatches rely on coarse keyword zones, so each counts half and two
+# independent ones are needed to reach the threshold.
+SIGNAL_WEIGHTS = {
+    "material_amount_mismatch": SIGNAL_WEIGHT,
+    "repair_predates_incident": SIGNAL_WEIGHT,
+    "photo_location_mismatch": 0.35,
+    "estimate_location_mismatch": 0.35,
+    "photo_estimate_location_mismatch": 0.35,
+}
+MEDIUM_RISK = 0.30
 MATERIAL_AMOUNT_EUR = 500
 MATERIAL_AMOUNT_PERCENT = 25
 NO_COLLISION = re.compile(r"\b(?:without (?:an? )?|no )collision\b", re.IGNORECASE)
@@ -80,6 +94,93 @@ def _fraud_findings(form_amount, repair_amount, incident_date, repair_date):
     return findings
 
 
+def _photos(facts):
+    """Validated photo records: (evidence_id, status, damage_detected, damage_zones)."""
+    photos = []
+    for evidence_id, item in facts.items():
+        if not evidence_id.startswith("ev-image-"):
+            continue
+        if item["source_type"] != "image" or not item.get("source_ref"):
+            raise EvidenceError(f"Missing or incompatible source for {evidence_id}")
+        attributes = item.get("attributes", {})
+        status = attributes.get("status")
+        damaged = attributes.get("damage_detected")
+        zones = attributes.get("damage_zones", [])
+        if status == "ok" and (type(damaged) is not bool or not valid_zones(zones)):
+            raise EvidenceError(f"Invalid photo attributes in {evidence_id}")
+        photos.append((evidence_id, status, damaged, zones if status == "ok" else []))
+    return photos
+
+
+def _zones(facts, evidence_id):
+    item = facts.get(evidence_id)
+    if not item or item.get("attributes", {}).get("status") != "ok":
+        return []
+    zones = item["attributes"].get("zones", [])
+    if not valid_zones(zones):
+        raise EvidenceError(f"Invalid zones in {evidence_id}")
+    return zones
+
+
+def _photo_findings(facts):
+    """Photo checks: unusable photos or photos without visible damage need a reviewer (C-03)."""
+    photos = _photos(facts)
+    if not photos:
+        return []
+    unusable = [evidence_id for evidence_id, status, _, _ in photos if status != "ok"]
+    if unusable:
+        details = " ".join(facts[evidence_id]["claim"] for evidence_id in unusable)
+        return [_finding("photo_evidence_review",
+                         f"Photo evidence could not be analysed, so the damage is unconfirmed. {details}",
+                         *unusable, "C-03")]
+    if not any(damaged for _, _, damaged, _ in photos):
+        ids = [evidence_id for evidence_id, _, _, _ in photos]
+        return [_finding("photo_damage_unconfirmed",
+                         "No supplied photo shows the declared damage. Absence in a photo does not prove fraud; "
+                         "a reviewer must confirm the damage.",
+                         FORM_DESCRIPTION, *ids, "C-01", "C-03")]
+    return []
+
+
+def _location_findings(facts):
+    """Compare the damage location named by the form, the repair estimate and the photos."""
+    form_zones = _zones(facts, FORM_DESCRIPTION)
+    repair_zones = _zones(facts, REPAIR_ZONE)
+    damaged = [(evidence_id, zones) for evidence_id, status, damaged, zones in _photos(facts)
+               if status == "ok" and damaged and zones]
+    findings = []
+    description = facts[FORM_DESCRIPTION]["attributes"].get("description") if form_zones else None
+    for evidence_id, zones in damaged:
+        if form_zones and not compatible(form_zones, zones):
+            findings.append(_finding(
+                "photo_location_mismatch",
+                f"The form describes “{description}” ({', '.join(form_zones)}), but {evidence_id} shows damage at "
+                f"{', '.join(zones)}.",
+                FORM_DESCRIPTION, evidence_id, "C-01", "C-04"))
+            break
+    if form_zones and repair_zones and not compatible(form_zones, repair_zones):
+        findings.append(_finding(
+            "estimate_location_mismatch",
+            f"The form describes “{description}” ({', '.join(form_zones)}), but the repair estimate covers "
+            f"{', '.join(repair_zones)}.",
+            FORM_DESCRIPTION, REPAIR_ZONE, "C-01", "C-04"))
+    if repair_zones:
+        for evidence_id, zones in damaged:
+            if not compatible(repair_zones, zones):
+                findings.append(_finding(
+                    "photo_estimate_location_mismatch",
+                    f"The repair estimate covers {', '.join(repair_zones)}, but {evidence_id} shows damage at "
+                    f"{', '.join(zones)}.",
+                    REPAIR_ZONE, evidence_id, "C-01", "C-04"))
+                break
+    return findings
+
+
+def _signals(findings):
+    return [{"signal": finding["rule"], "weight": SIGNAL_WEIGHTS[finding["rule"]], "citations": finding["citations"]}
+            for finding in findings if finding["rule"] in SIGNAL_WEIGHTS]
+
+
 def _mechanical_exclusion(facts, description):
     policy_id = _value(facts, POLICY_ID, "policy_id", str)
     coverage = _value(facts, COVERAGE, "coverage", list)
@@ -92,7 +193,7 @@ def _mechanical_exclusion(facts, description):
             f"{policy} is missing or incomplete in the supplied records. "
             "Verify the policy before applying the mechanical exclusion.",
             POLICY_ID, COVERAGE, START, END, "C-02",
-        )], []
+        )], None
 
     incident_date = _value(facts, FORM_DATE, "incident_date", str)
     if incident_date is None or not start <= incident_date <= end:
@@ -101,7 +202,7 @@ def _mechanical_exclusion(facts, description):
             "The dates do not establish that the policy was in force for this incident. "
             "Verify the policy period before applying the mechanical exclusion.",
             FORM_DATE, POLICY_ID, START, END, "C-02",
-        )], []
+        )], None
 
     return "not_covered", "automatic", None, [_finding(
         "mechanical_exclusion",
@@ -121,7 +222,7 @@ def _derive(facts):
                 f"The form classifies the incident as a collision. The description says “{description}” "
                 "Resolve the conflict before deciding coverage.",
                 FORM_TYPE, FORM_DESCRIPTION, "C-01",
-            )], []
+            )], None
         if incident_type == "mechanical_failure":
             return _mechanical_exclusion(facts, description)
 
@@ -129,7 +230,7 @@ def _derive(facts):
         return "undetermined", "human_review", None, [_finding(
             "incident_type_review", "A reviewer needs to verify the form's incident description and classification.",
             FORM_TYPE, FORM_DESCRIPTION, "C-03",
-        )], []
+        )], None
 
     incident_date = _value(facts, FORM_DATE, "incident_date", str)
     form_amount = _value(facts, FORM_AMOUNT, "amount_eur", int)
@@ -150,18 +251,31 @@ def _derive(facts):
         details = " ".join(facts[key]["claim"] for key in missing)
         return "undetermined", "human_review", None, [_finding(
             "evidence_review", f"Coverage and fraud risk require review. {details}", *missing, "C-03",
-        )], []
+        ), *_photo_findings(facts)], None
 
-    contradictions = _fraud_findings(form_amount, repair_amount, incident_date, repair_date)
-    signals = [{"signal": finding["rule"], "weight": SIGNAL_WEIGHT, "citations": finding["citations"]}
-               for finding in contradictions]
-    if sum(signal["weight"] for signal in signals) >= FRAUD_THRESHOLD:
+    contradictions = [*_fraud_findings(form_amount, repair_amount, incident_date, repair_date),
+                      *_location_findings(facts)]
+    signals = _signals(contradictions)
+    score = sum(signal["weight"] for signal in signals)
+    if score >= FRAUD_THRESHOLD:
         context = _finding(
             "collision_consistency_required",
             "Collision coverage remains undetermined until a reviewer resolves the contradictions. The signals justify review and cannot establish fraud.",
             FORM_TYPE, "C-01", "C-04",
         )
         return "undetermined", "fraud_review", None, [context, *contradictions], signals
+
+    photo_findings = _photo_findings(facts)
+    if photo_findings or signals:
+        context = []
+        if signals:
+            context = [_finding(
+                "fraud_signal_review",
+                f"Fraud signals score {score:.2f}, below the {FRAUD_THRESHOLD:.2f} fraud-review threshold. "
+                "A reviewer should resolve them before coverage is decided.",
+                FORM_TYPE, "C-01", "C-04",
+            )]
+        return "undetermined", "human_review", None, [*context, *contradictions, *photo_findings], signals
 
     policy_id = _value(facts, POLICY_ID, "policy_id", str)
     coverage = _value(facts, COVERAGE, "coverage", list)
@@ -185,11 +299,16 @@ def _derive(facts):
 
     eligible = max(0, repair_amount - deductible)
     calculation = {"repair_estimate_eur": repair_amount, "deductible_eur": deductible, "eligible_amount_eur": eligible}
+    confirming = [evidence_id for evidence_id, _, damaged, _ in _photos(facts) if damaged]
+    photo_text = (f" {len(confirming)} photo(s) show damage consistent with the declaration."
+                  if confirming else " No photo was supplied; the repair document is the damage evidence.")
+    location = [REPAIR_ZONE] if REPAIR_ZONE in facts and _zones(facts, REPAIR_ZONE) else []
     coverage_finding = _finding(
         "covered_collision",
-        f"The declared collision on {incident_date} falls within the {start} to {end} collision guarantee. The form and repair evidence pass the amount and chronology checks.",
+        f"The declared collision on {incident_date} falls within the {start} to {end} collision guarantee. "
+        f"The form and repair evidence pass the amount, chronology and location checks.{photo_text}",
         FORM_TYPE, FORM_DESCRIPTION, FORM_DATE, POLICY_ID, COVERAGE, START, END, FORM_AMOUNT,
-        REPAIR_AMOUNT, REPAIR_DATE, "C-01",
+        REPAIR_AMOUNT, REPAIR_DATE, *location, *confirming, "C-01",
     )
     deductible_finding = _finding(
         "apply_deductible",
@@ -206,10 +325,11 @@ def _sources(citations, facts, clauses):
 def _build(store, facts, clauses):
     decision, route, calculation, findings, signals = _derive(facts)
     citations = list(dict.fromkeys(ref for finding in findings for ref in finding["citations"]))
-    score = min(1.0, sum(signal["weight"] for signal in signals))
-    fraud_risk = "high" if score >= FRAUD_THRESHOLD else "low"
-    if route == "human_review":
-        score, fraud_risk = None, "unknown"
+    if signals is None:   # evidence was too incomplete to assess fraud signals
+        score, fraud_risk, signals = None, "unknown", []
+    else:
+        score = round(min(1.0, sum(signal["weight"] for signal in signals)), 2)
+        fraud_risk = "high" if score >= FRAUD_THRESHOLD else "medium" if score >= MEDIUM_RISK else "low"
     return {
         "claim_id": store["claim_id"],
         "decision": decision,

@@ -6,11 +6,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
+import os
 
 from .decision import CitationError, audit_decision, decide, validate_decision
 from .evidence import EvidenceError, read_json
 from .ingest import CLAIMS, DOCUMENT_ID, ingest
+from .documents import ocr_available
 from .policy import CONTRACT
+from .synth import scanned_image, scanned_pdf, text_pdf
 
 CONTROL = "CLM-SYN-001"
 REPAIR = "sample-claim/repair-estimate.txt"
@@ -269,6 +272,121 @@ def _unknown_mechanical_policy(root):
     }
 
 
+# ----------------------------------------------------------------------------- multimodal checks
+
+LEFT_PHOTO = "../sample-claim/damage-left-side.svg"
+FRONT_PHOTO = "../sample-claim/damage-front-bumper.svg"
+
+
+def _summary(decision, *keys):
+    return {key: decision[key] for key in keys}
+
+
+def _set_attachments(root, attachments, description=None):
+    def update(form):
+        form["attachments"] = attachments
+        if description:
+            form["incident"]["description"] = description
+        return form
+    _update_form(root, update)
+
+
+def _pdf_estimate(root, scanned):
+    lines = (root / REPAIR).read_text(encoding="utf-8").splitlines()
+    target = root / "sample-claim" / "repair-estimate.pdf"
+    if scanned:
+        scanned_pdf(lines, target)
+    else:
+        target.write_bytes(text_pdf(lines))
+    _set_attachments(root, [LEFT_PHOTO, "../sample-claim/repair-estimate.pdf"])
+    store = _store(root)
+    decision = decide(store)
+    items = _items(store)
+    observed = _summary(decision, "decision", "route", "eligible_amount_eur")
+    observed.update(extraction=items[DOCUMENT_ID]["attributes"].get("extraction"),
+                    amount_source=items.get("ev-pdf-estimate-amount", {}).get("source_ref"),
+                    document_status=items[DOCUMENT_ID]["attributes"]["status"])
+    covered = {"decision": "covered", "route": "automatic", "eligible_amount_eur": 1550,
+               "amount_source": "sample-claim/repair-estimate.pdf#p1-L5", "document_status": "ok"}
+    if not scanned:
+        return {**covered, "extraction": "pdf_text_layer"}, observed
+    if ocr_available():
+        return {**covered, "extraction": "ocr"}, observed
+    return {"decision": "undetermined", "route": "human_review", "eligible_amount_eur": None,
+            "extraction": None, "amount_source": None, "document_status": "ocr_unavailable"}, observed
+
+
+def _pdf_text_estimate(root):
+    return _pdf_estimate(root, scanned=False)
+
+
+def _scanned_pdf_estimate(root):
+    return _pdf_estimate(root, scanned=True)
+
+
+def _photo_no_damage(root):
+    _set_attachments(root, [FRONT_PHOTO, "../sample-claim/repair-estimate.txt"])
+    decision = decide(_store(root))
+    return {"decision": "undetermined", "route": "human_review", "eligible_amount_eur": None,
+            "rule": "photo_damage_unconfirmed", "photo_cited": True}, {
+        **_summary(decision, "decision", "route", "eligible_amount_eur"),
+        "rule": decision["findings"][-1]["rule"],
+        "photo_cited": "ev-image-damage-front-bumper" in decision["citations"],
+    }
+
+
+def _photo_location_conflict(root):
+    _set_attachments(root, [LEFT_PHOTO, "../sample-claim/repair-estimate.txt"], "Rear impact while reversing.")
+    decision = decide(_store(root))
+    return {"decision": "undetermined", "route": "fraud_review", "fraud_risk": "high", "fraud_score": 0.7,
+            "signals": ["photo_location_mismatch", "estimate_location_mismatch"], "clause_ids": ["C-01", "C-04"]}, {
+        **_summary(decision, "decision", "route", "fraud_risk", "fraud_score", "clause_ids"),
+        "signals": [item["signal"] for item in decision["fraud_signals"]],
+    }
+
+
+def _single_location_signal(root):
+    _set_attachments(root, ["../sample-claim/repair-estimate.txt"], "Scrape on the right side.")
+    decision = decide(_store(root))
+    return {"decision": "undetermined", "route": "human_review", "fraud_risk": "medium", "fraud_score": 0.35,
+            "signals": ["estimate_location_mismatch"]}, {
+        **_summary(decision, "decision", "route", "fraud_risk", "fraud_score"),
+        "signals": [item["signal"] for item in decision["fraud_signals"]],
+    }
+
+
+def _missing_photo(root):
+    (root / "sample-claim" / "damage-left-side.svg").unlink()
+    decision = decide(_store(root))
+    return {"decision": "undetermined", "route": "human_review", "rule": "photo_evidence_review"}, {
+        **_summary(decision, "decision", "route"), "rule": decision["findings"][-1]["rule"],
+    }
+
+
+def _raster_photo_review(root, name, write):
+    write(root / "sample-claim" / name)
+    _set_attachments(root, [f"../sample-claim/{name}", "../sample-claim/repair-estimate.txt"])
+    store = _store(root)
+    decision = decide(store)
+    status = _items(store)[f"ev-image-{name.split('.')[0]}"]["attributes"]["status"]
+    return decision, status
+
+
+def _model_unavailable(root):
+    with patch.dict(os.environ, {"VERICLAIM_DAMAGE_MODEL": str(root / "no-such-model.pt")}):
+        decision, status = _raster_photo_review(root, "photo.png", lambda path: scanned_image(["car"]).save(path))
+    return {"decision": "undetermined", "route": "human_review", "photo_status": "model_unavailable"}, {
+        **_summary(decision, "decision", "route"), "photo_status": status,
+    }
+
+
+def _corrupt_photo(root):
+    decision, status = _raster_photo_review(root, "photo.jpg", lambda path: path.write_bytes(b"\xff\xd8 not a jpeg"))
+    return {"decision": "undetermined", "route": "human_review", "photo_rejected": True}, {
+        **_summary(decision, "decision", "route"), "photo_rejected": status in ("unreadable", "model_unavailable"),
+    }
+
+
 CHECKS = {
     "ESTIMATE_SOURCE": _estimate_source,
     "FORM_KEY_ORDER": _form_key_order,
@@ -284,6 +402,14 @@ CHECKS = {
     "CONTRADICTORY_INCIDENT_DESCRIPTION": _contradictory_description,
     "UNSUPPORTED_POLICY_WORDING": _unsupported_policy_wording,
     "UNKNOWN_MECHANICAL_POLICY": _unknown_mechanical_policy,
+    "PDF_TEXT_ESTIMATE": _pdf_text_estimate,
+    "SCANNED_PDF_ESTIMATE": _scanned_pdf_estimate,
+    "PHOTO_NO_DAMAGE": _photo_no_damage,
+    "PHOTO_LOCATION_CONFLICT": _photo_location_conflict,
+    "SINGLE_LOCATION_SIGNAL": _single_location_signal,
+    "MISSING_PHOTO": _missing_photo,
+    "MODEL_UNAVAILABLE": _model_unavailable,
+    "CORRUPT_PHOTO": _corrupt_photo,
 }
 
 
