@@ -42,7 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sc:hover{background:var(--panel)}
 .sc[aria-pressed=true]{background:var(--panel2);border-color:var(--line2)}
 .sc b{display:block;font-weight:500;font-size:14px}
-.sc span{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+
 .dots{display:flex;gap:5px;margin-top:7px}
 .dot{width:7px;height:7px;border-radius:50%}
 .own{margin-top:8px;border:1px dashed var(--line2)!important}
@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .k{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.18em}
 .v{font-weight:600;font-size:15px;margin-top:2px}
 .claimbar .v.big{font-size:17px;letter-spacing:-.01em}
-.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .pane{background:var(--panel);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
 .pane.voicepane{grid-column:1/-1}
 .pane[hidden]{display:none}
@@ -86,8 +86,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .more:hover{border-color:var(--ink)}
 .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ph .ico{width:18px;height:18px}
-.mod{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2)}
-.dots{gap:6px;margin-top:8px}
+.mod{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);line-height:0}
+.mod svg,.ph svg{display:block}
+.ico{vertical-align:middle}
+.dots{display:flex;align-items:center;gap:6px;margin-top:8px}
 .ln.hit{background:color-mix(in srgb,var(--doc) 30%,transparent);box-shadow:inset 3px 0 0 var(--doc)}
 .ln.lit,.lit{outline:2px solid var(--ink);outline-offset:2px}
 .fact{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);font-size:13px;opacity:0;transform:translateY(6px);animation:rise .35s forwards}
