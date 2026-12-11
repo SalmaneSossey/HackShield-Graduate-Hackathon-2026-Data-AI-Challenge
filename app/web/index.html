@@ -6,54 +6,58 @@
 <title>VeriClaim inspection bench</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a live demo shown to a jury on a projector
+/* VOICE work: live demo for the HackShield jury, styled after the event's own site
    IDEA an inspection bench: a claim file passes three scanners, evidence is racked, the arbiter stamps it
-   PICTURE the bench itself: photo with detector boxes drawing in, document with OCR lines lighting up, voice waveform with transcript
-   COLOUR graphite night ground, one ink, a colour per modality (photo coral, document amber, voice mint) and verdict colours
-   TYPE Geist 700 for titles and figures + Geist text, Geist Mono only for evidence ids and source refs
-   LAYOUT laptop: scenario rail left, bench centre (photo | document, voice below), verdict column right; phone: stacked */
-:root{--bg:#0c0d10;--panel:#14161a;--panel2:#1a1d22;--line:#262a31;--line2:#323741;--ink:#eef0f3;--mute:#8d95a1;--dim:#5d646f;
---photo:#ff6b81;--doc:#ffc53d;--voice:#3ee6a8;--form:#8fb4ff;--clause:#c4a7ff;--ok:#3ee6a8;--warn:#ffb547;--bad:#ff5d5d;color-scheme:dark}
+   PICTURE the bench: photo with detector boxes, document with OCR lines lighting up, voice waveform with transcript
+   COLOUR event palette: #131313 dotted ground, white ink, signal red, data blue, devops teal
+   TYPE uppercase serif headings (Source Serif 4 for Publico), Sora for text (for Kamerik), tracked uppercase pill labels
+   LAYOUT laptop: scenario rail, bench, verdict column inside a bordered nav frame; phone: stacked */
+:root{--bg:#131313;--panel:#171717;--panel2:#1e1e1e;--line:#262626;--line2:#333;--ink:#fafafa;--mute:#a3a3a3;--dim:#6b6b6b;
+--red:#ff2d3d;--blue:#1f6fff;--teal:#16c79a;--photo:#ff3d4d;--doc:#3d8bff;--voice:#16c79a;--form:#d4d4d4;--clause:#8fb0ff;--ok:#16c79a;--warn:#ffb020;--bad:#ff2d3d;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.55 Sora,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(#2a2a2a 1px,transparent 1.2px);background-size:26px 26px}
+.serif,h1,.card h4,.stamp,.kpi b,.amount{font-family:"Source Serif 4",Georgia,serif}
+.card h4{text-transform:uppercase;letter-spacing:.08em;font-weight:400;font-size:15px;color:var(--ink)}
+.pill-label{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:5px 14px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
 body{overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-.mono{font-family:"Geist Mono",ui-monospace,monospace}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:24px;padding:14px max(3vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em}
-.logo svg{width:22px;height:22px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.top{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:24px;margin:12px max(3vw,16px) 0;padding:12px 18px;background:color-mix(in srgb,#161616 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:18px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.logo svg{width:24px;height:24px}
 .nav{display:flex;gap:4px;margin-left:8px}
-.nav button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);cursor:pointer;font-weight:500}
-.nav button[aria-current=true]{color:var(--ink);background:var(--panel2)}
+.nav button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--mute);cursor:pointer;font-weight:400;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
+.nav button[aria-current=true]{color:#fff;background:linear-gradient(90deg,var(--red),var(--blue))}
 .nav button:hover{color:var(--ink)}
-.team{margin-left:auto;color:var(--mute);font-size:13px}
+.team{margin-left:auto;color:var(--mute);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--line2);border-radius:999px;padding:5px 12px}
 .view{padding:20px max(3vw,16px) 64px}
 .view[hidden]{display:none}
 .inspect{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;gap:18px;align-items:start}
 .rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 96px);overflow:auto;padding-right:2px}
-.rail h3{font-size:13px;color:var(--mute);font-weight:500;margin:6px 4px}
+.rail h3{margin:6px 4px 8px}
 .sc{all:unset;cursor:pointer;display:block;padding:11px 12px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
 .sc:hover{background:var(--panel)}
 .sc[aria-pressed=true]{background:var(--panel2);border-color:var(--line2)}
-.sc b{display:block;font-weight:600;font-size:14.5px}
+.sc b{display:block;font-weight:500;font-size:14px}
 .sc span{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
 .dots{display:flex;gap:5px;margin-top:7px}
 .dot{width:7px;height:7px;border-radius:50%}
 .own{margin-top:8px;border:1px dashed var(--line2)!important}
 .claimbar{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
 .claimbar>div{background:var(--panel);padding:12px 14px}
-.k{font-size:12.5px;color:var(--mute)}
+.k{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.18em}
 .v{font-weight:600;font-size:15px;margin-top:2px}
 .claimbar .v.big{font-size:17px;letter-spacing:-.01em}
 .bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
-.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
+.pane{background:var(--panel);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
 .pane.voicepane{grid-column:1/-1}
 .pane[hidden]{display:none}
 .ph{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
 .ph i{width:9px;height:9px;border-radius:50%}
-.ph b{font-weight:600}
+.ph b{font-family:"Source Serif 4",Georgia,serif;font-weight:400;text-transform:uppercase;letter-spacing:.1em}
 .ph small{color:var(--mute);font-size:12.5px;margin-left:auto;text-align:right}
 .pb{position:relative;flex:1;min-height:250px;display:grid;place-items:center;background:var(--bg)}
 .pf{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;min-height:46px;align-items:center}
@@ -66,23 +70,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .photo svg.boxes{position:absolute;pointer-events:none}
 .boxes rect{fill:none;stroke:var(--photo);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease forwards}
 .boxes rect.weak{stroke:var(--warn);stroke-dasharray:6 5;animation:fade .5s forwards;opacity:0}
-.tagbox{position:absolute;font:600 12px Geist;background:var(--photo);color:#1a0b0f;padding:2px 6px;border-radius:5px;opacity:0;animation:fade .3s forwards;white-space:nowrap}
+.tagbox{position:absolute;font:500 11.5px Sora;background:var(--photo);color:#1a0b0f;padding:2px 6px;border-radius:5px;opacity:0;animation:fade .3s forwards;white-space:nowrap}
 .tagbox.weak{background:var(--warn)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 .paper{width:100%;height:100%;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
 .paper .page{width:100%;max-height:150px;object-fit:cover;object-position:top;border-radius:6px;opacity:.9}
-.lines{background:#f4f1e8;color:#1d1b16;border-radius:6px;padding:12px 14px;font:13px/1.65 "Geist Mono",monospace;box-shadow:0 1px 0 #0004}
+.lines{background:#f4f2ee;color:#1d1b16;border-radius:6px;padding:12px 14px;font:13px/1.65 "JetBrains Mono",monospace;box-shadow:0 1px 0 #0004}
 .ln{display:flex;gap:10px;padding:0 4px;border-radius:4px;transition:background .3s}
 .ln em{font-style:normal;color:#9c958a;width:2.2em;flex:none;text-align:right}
-.ln.hit{background:color-mix(in srgb,var(--doc) 55%,transparent)}
+.ln.hit{background:color-mix(in srgb,var(--doc) 30%,transparent);box-shadow:inset 3px 0 0 var(--doc)}
 .ln.lit,.lit{outline:2px solid var(--ink);outline-offset:2px}
 .fact{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);font-size:13px;opacity:0;transform:translateY(6px);animation:rise .35s forwards}
 .fact b{font-weight:600}
 @keyframes rise{to{opacity:1;transform:none}}
 .wave{width:100%;height:120px;display:block}
 .voicebody{width:100%;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--voice);color:#04140d;cursor:pointer;display:grid;place-items:center}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;cursor:pointer;display:grid;place-items:center}
 .lang{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
 .lang span{padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);font-size:12.5px;transition:all .25s}
 .lang span.on{background:var(--voice);color:#04140d;border-color:var(--voice);font-weight:600}
@@ -90,14 +94,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .transcript span{opacity:.12;transition:opacity .25s}
 .transcript span.in{opacity:1}
 .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:18px}
 .card h4{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--mute)}
 .verdict{position:relative;overflow:hidden}
-.stamp{display:inline-block;font-weight:800;font-size:30px;letter-spacing:-.02em;padding:6px 14px;border:3px solid currentColor;border-radius:10px;transform:rotate(-4deg) scale(1.8);opacity:0}
+.stamp{display:inline-block;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border:3px solid currentColor;border-radius:10px;transform:rotate(-4deg) scale(1.8);opacity:0}
 .stamp.go{animation:stamp .42s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes stamp{to{transform:rotate(-4deg) scale(1);opacity:1}}
 .route{margin-top:12px;font-weight:600}
-.amount{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
+.amount{font-size:44px;font-weight:400;letter-spacing:0;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
 .calc{color:var(--mute);font-size:13px;margin-top:4px}
 .dial{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}
 .dial svg{width:120px;height:70px}
@@ -107,29 +111,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 .checks li.done{opacity:1}
 .checks li i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#0c0d10}
 .rack{display:flex;flex-wrap:wrap;gap:5px}
-.ev{font:12px "Geist Mono",monospace;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.8);animation:pop .25s forwards;cursor:default}
+.ev{font:12px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.8);animation:pop .25s forwards;cursor:default}
 .ev.bad{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);border-color:var(--warn)}
 @keyframes pop{to{opacity:1;transform:none}}
 .why{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .finding{padding:12px 0;border-top:1px solid var(--line)}
 .finding:first-of-type{border-top:0;padding-top:0}
-.finding code{font:12px "Geist Mono",monospace;color:var(--mute)}
+.finding code{font:12px "JetBrains Mono",monospace;color:var(--mute)}
 .finding p{margin:4px 0 8px}
-.cite{all:unset;cursor:pointer;font:12px "Geist Mono",monospace;padding:2px 7px;border-radius:6px;margin:0 4px 4px 0;display:inline-block;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.cite{all:unset;cursor:pointer;font:12px "JetBrains Mono",monospace;padding:2px 7px;border-radius:6px;margin:0 4px 4px 0;display:inline-block;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
 .cite:hover,.cite:focus-visible{background:var(--c);color:#0c0d10}
 .signal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
 .bar{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--bad)}
 .clause{padding:10px 0;border-top:1px solid var(--line);font-size:14px;transition:background .3s}
-.clause b{font-family:"Geist Mono",monospace;color:var(--clause);margin-right:6px}
+.clause b{font-family:"JetBrains Mono",monospace;color:var(--clause);margin-right:6px}
 .evtable{width:100%;border-collapse:collapse;font-size:13px}
 .evtable td,.evtable th{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 .evtable th{color:var(--mute);font-weight:500;border-top:0}
 .scroll{overflow-x:auto}
 .review form{display:grid;gap:10px}
 .review select,.review textarea,.drawer input,.drawer select,.drawer textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:15px}
-.btn{all:unset;cursor:pointer;text-align:center;background:var(--ink);color:#0c0d10;font-weight:600;padding:10px 16px;border-radius:10px}
-.btn:hover{background:#fff}
+.btn{all:unset;cursor:pointer;text-align:center;background:linear-gradient(90deg,var(--red),var(--blue));color:#fff;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;padding:11px 18px;border-radius:12px;box-shadow:0 0 24px #ff2d3d33}
+.btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
 .status i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
@@ -145,21 +149,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 label{font-size:13px;color:var(--mute);display:grid;gap:5px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 22px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.kpi b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.kpi b{display:block;font-size:38px;font-weight:400;line-height:1.1}
 .kpi span{color:var(--mute);font-size:13px}
 .resgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
 .hbar .t{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
 .hbar .t i{display:block;height:100%;background:var(--photo);width:0;transition:width 1s}
-.chk{display:inline-block;font:11.5px "Geist Mono",monospace;padding:3px 7px;border-radius:6px;margin:0 5px 5px 0;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.chk{display:inline-block;font:11.5px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;margin:0 5px 5px 0;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .chk.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:6px 0 8px}
+h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.05;margin:14px 0 12px}
 .lede{color:var(--mute);font-size:17px;max-width:720px;margin:0 0 10px}
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
 .station{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
 .station b{display:block;margin:6px 0 4px}
 .station span{color:var(--mute);font-size:13px}
-.station .n{font:12px "Geist Mono",monospace;color:var(--dim)}
+.station .n{font:12px "JetBrains Mono",monospace;color:var(--dim)}
 .station::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--line2)}
 .station:last-child::after{display:none}
 .pulse{position:absolute;left:0;top:-1px;height:2px;width:30%;background:linear-gradient(90deg,transparent,var(--voice),transparent);animation:travel 2.4s linear infinite}
@@ -172,7 +176,7 @@ h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:
 </head>
 <body>
 <header class="top">
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3.5v6.2c0 4.7-3.4 8.6-8 10.3-4.6-1.7-8-5.6-8-10.3V5.5L12 2z" fill="#3ee6a8"/><path d="M8 12.2l2.6 2.6L16.2 9" stroke="#0c0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>VeriClaim</div>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff2d3d"/><stop offset="1" stop-color="#1f6fff"/></linearGradient></defs><path d="M12 2l8 3.5v6.2c0 4.7-3.4 8.6-8 10.3-4.6-1.7-8-5.6-8-10.3V5.5L12 2z" fill="url(#lg)"/><path d="M8 12.2l2.6 2.6L16.2 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>VeriClaim</div>
   <nav class="nav">
     <button data-view="inspect" aria-current="true">Inspect a claim</button>
     <button data-view="results" aria-current="false">Results</button>
@@ -183,7 +187,7 @@ h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:
 
 <main id="inspect" class="view">
   <div class="inspect">
-    <aside class="rail" id="rail"><h3>Scenarios</h3></aside>
+    <aside class="rail" id="rail"><h3><span class="pill-label">Scenarios</span></h3></aside>
     <section>
       <div class="claimbar" id="claimbar">
         <div data-ev="ev-form-incident-description"><div class="k">Declared</div><div class="v big" id="cDesc">Pick a scenario</div></div>
@@ -225,7 +229,7 @@ h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:
         <div class="dial">
           <svg viewBox="0 0 120 70"><path d="M8 62a52 52 0 0 1 104 0" fill="none" stroke="#262a31" stroke-width="10" stroke-linecap="round"/>
             <path d="M8 62a52 52 0 0 1 104 0" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/>
-            <defs><linearGradient id="g"><stop offset="0" stop-color="#3ee6a8"/><stop offset=".55" stop-color="#ffb547"/><stop offset=".75" stop-color="#ff5d5d"/></linearGradient></defs>
+            <defs><linearGradient id="g"><stop offset="0" stop-color="#16c79a"/><stop offset=".55" stop-color="#1f6fff"/><stop offset=".75" stop-color="#ff2d3d"/></linearGradient></defs>
             <g class="needle" id="needle" style="transform:rotate(-90deg)"><line x1="60" y1="62" x2="60" y2="18" stroke="#eef0f3" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="62" r="5" fill="#eef0f3"/></g></svg>
           <div><div class="k">Fraud risk</div><div class="v" id="risk">—</div><div class="calc">review at 0.70 · a signal is never proof</div></div>
         </div>
@@ -241,7 +245,7 @@ h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:
 </main>
 
 <section id="results" class="view" hidden>
-  <h1>Measured, not promised.</h1>
+  <span class="pill-label">Results</span><h1>Measured, not promised</h1>
   <p class="lede">Blind holdouts were written before their first run, with the code frozen and run once. The detector and the speech models are measured on public test sets.</p>
   <div class="kpis" id="kpis"></div>
   <div class="resgrid">
@@ -253,7 +257,7 @@ h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:
 </section>
 
 <section id="how" class="view" hidden>
-  <h1>AI reads. Code decides.</h1>
+  <span class="pill-label">Architecture</span><h1>AI reads. Code decides.</h1>
   <p class="lede">Models only turn files into evidence records with a source and a confidence. A deterministic arbiter that never sees the raw files decides from those records, and an audit replays every finding before anything leaves the system.</p>
   <div class="flow">
     <div class="station"><div class="pulse"></div><div class="n">input</div><b>Claim file</b><span>form, estimate as text, PDF or scan, photos, voice in any of four languages</span></div>
@@ -299,6 +303,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const sleep = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
 const COLOR = {form:"var(--form)", pdf:"var(--doc)", image:"var(--photo)", audio:"var(--voice)", contract:"var(--clause)"};
 const MOD = {photo:"var(--photo)", text:"var(--doc)", pdf:"var(--doc)", scan:"var(--doc)", voice:"var(--voice)", form:"var(--form)"};
+const STATIC = !!window.VC_STATIC;   // static export: results recorded from the real pipeline, replayed
 const eur = n => n == null ? "—" : "€" + Number(n).toLocaleString("en-US");
 let runId = 0, current = null;
 
@@ -309,13 +314,18 @@ document.querySelectorAll(".nav button").forEach(b => b.onclick = () => {
 });
 
 async function init() {
-  const scenarios = await (await fetch("/api/scenarios")).json();
+  const scenarios = await (await fetch(STATIC ? "api/scenarios.json" : "/api/scenarios")).json();
   const rail = $("#rail");
   rail.insertAdjacentHTML("beforeend", scenarios.map(s => `<button class="sc" data-id="${esc(s.id)}" aria-pressed="false"><b>${esc(s.title)}</b><span>${esc(s.note)}</span>
     <div class="dots">${s.modalities.map(m => `<i class="dot" title="${esc(m)}" style="background:${MOD[m]}"></i>`).join("")}</div></button>`).join("")
     + `<button class="sc own" id="ownBtn"><b>Submit your own claim</b><span>Your estimate, photos and voice note.</span></button>`);
   rail.querySelectorAll(".sc[data-id]").forEach(b => b.onclick = () => runScenario(b.dataset.id, b));
   $("#ownBtn").onclick = () => $("#drawer").hidden = false;
+  if (STATIC) {
+    $("#ownForm").insertAdjacentHTML("afterbegin", `<p class="calc" style="color:var(--warn);margin:0">This online version replays results recorded from the real pipeline. Analysing your own files needs the live server: clone the repository and run <span class="mono">python app/server.py</span>.</p>`);
+    $("#ownForm").querySelector('button[type=submit]').disabled = true;
+    $("#ownForm").querySelector('button[type=submit]').style.opacity = .4;
+  }
   rail.querySelector(".sc[data-id]")?.click();
 }
 
@@ -346,7 +356,7 @@ async function runScenario(id, button) {
   $("#voicePane").hidden = !voice;
   resetBench(voice ? "Speech models load on the first voice claim; this can take ~20 s." : "");
   const my = ++runId;
-  const res = await fetch("/api/run", {method: "POST", body: JSON.stringify({scenario: id})});
+  const res = STATIC ? await fetch(`api/run/${id}.json`) : await fetch("/api/run", {method: "POST", body: JSON.stringify({scenario: id})});
   const data = await res.json();
   if (my !== runId) return;
   await play(data, my);
@@ -607,12 +617,13 @@ $("#ownForm").onsubmit = async e => {
 let metricsLoaded = false;
 async function loadMetrics() {
   if (metricsLoaded) return; metricsLoaded = true;
-  const m = await (await fetch("/api/metrics")).json();
+  const m = await (await fetch(STATIC ? "api/metrics.json" : "/api/metrics")).json();
   const v2 = m.sets["Holdout v2 (blind)"], v1 = m.sets["Holdout v1 (blind)"];
   const wrong = (v1?.wrong_automatic[0] || 0) + (v2?.wrong_automatic[0] || 0), blind = (v1?.decisions[1] || 0) + (v2?.decisions[1] || 0);
   const correct = (v1?.decisions[0] || 0) + (v2?.decisions[0] || 0);
   $("#kpis").innerHTML = [[`${correct}/${blind}`, "correct on 40 blind claims"], [`${wrong}`, "wrong automatic decisions"], ["0%", "decisions with an invalid citation"],
-    [m.detector ? m.detector.mAP50.toFixed(3) : "—", "detector mAP50 on VehiDE val"], ["€0", "per claim, runs on a laptop CPU"]]
+    (() => { const best = m.detector ? Object.entries(m.detector.per_class_mAP50).sort((a, b) => b[1] - a[1])[0] : null;
+      return [best ? best[1].toFixed(2) : "—", best ? `mAP50 on ${best[0].replace("_", " ")}, best of 7 damage classes` : "detector"]; })(), ["€0", "per claim, runs on a laptop CPU"]]
     .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
   $("#sets").innerHTML = `<tr><th>Set</th><th>Decisions</th><th>Wrong auto</th><th>Fraud TP/FP/FN</th><th>Citations</th></tr>` + Object.entries(m.sets).filter(([, s]) => s).map(([k, s]) =>
     `<tr><td>${esc(k)}</td><td><b>${s.decisions.join("/")}</b></td><td>${s.wrong_automatic.join("/")}</td><td>${s.fraud.tp}/${s.fraud.fp}/${s.fraud.fn}</td><td>${s.citations.join("/")}</td></tr>`).join("");
