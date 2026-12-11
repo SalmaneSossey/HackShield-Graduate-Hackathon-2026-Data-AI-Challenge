@@ -202,3 +202,22 @@ class AudioTests(unittest.TestCase):
             with self.subTest(check_id=check_id):
                 result = run_check(check_id, DATA_ROOT)
                 self.assertEqual(result["observed"], result["expected"])
+
+
+class WordingTests(unittest.TestCase):
+    def test_no_collision_wording(self):
+        from vericlaim.decision import NO_COLLISION
+        from vericlaim.zones import _plain
+        for text, expected in (("Panne de boîte de vitesses, sans aucune collision.", True),
+                               ("Engine failure without a collision.", True), ("Il n'y a pas eu d'accident.", True),
+                               ("Gearbox failure, no collision involved.", True),
+                               ("Front-end collision at a roundabout.", False), ("Lateral impact while parking.", False)):
+            with self.subTest(text=text):
+                self.assertEqual(bool(NO_COLLISION.search(_plain(text))), expected)
+
+    def test_photo_annotation_wording(self):
+        from vericlaim.vision import DAMAGE, NO_DAMAGE
+        self.assertTrue(DAMAGE.search("rear view, damaged bumper, cracked and pushed in"))
+        self.assertTrue(DAMAGE.search("portiere rayee et cabossee"))
+        self.assertTrue(NO_DAMAGE.search("clean front view, no damage visible"))
+        self.assertTrue(NO_DAMAGE.search("vehicule vu de face avec un pare-chocs intact"))

@@ -121,18 +121,26 @@ End-to-end measurement on public test clips never used for tuning (`results/audi
 
 Darija WER is high partly because Darija has no standard spelling and several DVoice references are truncated (see the examples in the JSON); location and collision keywords survive better than exact words. Amazigh test clips are short phrases. Install with `pip install -e ".[audio]"` and ffmpeg; the four models (about 7 GB) download on first use. Reproduce: `python -m vericlaim.audio_eval MANIFEST.json --out results/audio-metrics.json`.
 
-## Sealed holdout (24 claims)
+## Sealed holdouts
 
-New claims, policies, estimates (French and English, text, PDF, scanned PDF) and photos, labelled from the contract before the first run, with the rules frozen at `e9e18f2` and run once: **21/24 correct decisions and routes, 0/8 wrong automatic decisions**, fraud route 4/4 with no false positive, 153/153 citations resolved. All three errors over-route to human review (two photo annotations used words the illustration reader lacks, one French mechanical-failure wording). Details and limits: [results/holdout/SUMMARY.md](results/holdout/SUMMARY.md).
+Two packs written before their first run, code frozen, run once ([details](results/holdout/SUMMARY.md)):
+
+| Pack | Decisions / routes | Wrong automatic | Fraud route | Citations |
+| --- | ---: | ---: | --- | ---: |
+| v1, 24 claims (code `e9e18f2`) | **21 / 24** | 0 / 8 | 4 TP, 0 FP, 0 FN | 153 / 153 |
+| v2, 16 claims incl. spoken statements (code `cebed91`, after fixing v1's errors) | **16 / 16** | 0 / 7 | 3 TP, 0 FP, 0 FN | 117 / 117 |
+
+v1's three errors all over-routed to human review (photo wording "damaged/cracked", French "sans aucune collision"); they were fixed afterwards and the fixes were measured on v2, which was written after them.
 
 ```bash
-python data/holdout/build.py                                   # regenerate the pack
+python data/holdout/build.py && python data/holdout-v2/build.py VOICE.onnx     # regenerate the packs
 python -m vericlaim evaluate --data-root data/holdout --out results/holdout --holdout
+python -m vericlaim evaluate --data-root data/holdout-v2 --out results/holdout-v2 --holdout
 ```
 
 ## Scope and references
 
-- Development used four visible cases and their perturbations; the sealed holdout above was written by the same team, so it tests new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
+- Development used four visible cases and their perturbations; the sealed holdouts above were written by the same team, so it tests new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
 - The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept.
 - The detector gives damage type and position in the photo, not the side of the car, so location checks use the photo only when its zone is known. It was trained on VehiDE (Vietnamese street photos, Apache 2.0) and is not measured on real AXA claims.
 - The standalone `CLM-DEMO-001` form extracts both estimates and goes to human review because its embedded policy summary omits the effective dates.

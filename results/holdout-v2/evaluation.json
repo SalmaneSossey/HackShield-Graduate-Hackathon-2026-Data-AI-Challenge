@@ -1,0 +1,1062 @@
+{
+  "protocol": "Sealed holdout: claims and labels written from the contract before the first run, code frozen, run once.",
+  "misclassified": [],
+  "command": ".venv/bin/python -m vericlaim evaluate --out results/holdout-v2 --data-root data/holdout-v2 --holdout",
+  "oracle": "synthetic-dataset/expected-results.json",
+  "python_version": "3.14.4",
+  "provenance": {
+    "base_git_commit": "cebed9168e1a9f84d9e012eade2569f5d8294d4a",
+    "working_tree_dirty": true
+  },
+  "passed": true,
+  "metrics": {
+    "decision_accuracy": {
+      "numerator": 16,
+      "denominator": 16,
+      "rate": 1.0
+    },
+    "routing_accuracy": {
+      "numerator": 16,
+      "denominator": 16,
+      "rate": 1.0
+    },
+    "route_counts": {
+      "automatic": 7,
+      "human_review": 6,
+      "fraud_review": 3
+    },
+    "route_precision": {
+      "automatic": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate": 1.0
+      },
+      "human_review": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "fraud_review": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      }
+    },
+    "automatic_rate": {
+      "numerator": 7,
+      "denominator": 16,
+      "rate": 0.4375
+    },
+    "automatic_error_rate": {
+      "numerator": 0,
+      "denominator": 7,
+      "rate": 0.0
+    },
+    "review_rate": {
+      "numerator": 9,
+      "denominator": 16,
+      "rate": 0.5625
+    },
+    "combined_review_precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "rate": 1.0
+    },
+    "citation_resolution": {
+      "numerator": 117,
+      "denominator": 117,
+      "rate": 1.0
+    },
+    "finding_support": {
+      "numerator": 25,
+      "denominator": 25,
+      "rate": 1.0
+    },
+    "decisions_with_invalid_citations": {
+      "numerator": 0,
+      "denominator": 16,
+      "rate": 0.0
+    },
+    "extraction_exact_match": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "stage_failures": {
+      "ingestion": {
+        "numerator": 0,
+        "denominator": 16,
+        "rate": 0.0
+      },
+      "decision": {
+        "numerator": 0,
+        "denominator": 16,
+        "rate": 0.0
+      }
+    },
+    "schema_failures": 0,
+    "regenerated_outputs": 0,
+    "fraud_review_classification": {
+      "label": "fraud_review route",
+      "threshold": 0.7,
+      "confusion_matrix": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 13
+      },
+      "precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "f1": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "false_positive_claims": [],
+      "false_negative_claims": []
+    },
+    "latency": {
+      "mean_wall_ms": 1267.888507375,
+      "p95_wall_ms_nearest_rank": 11819.801433,
+      "mean_process_cpu_ms": 3994.0559914375,
+      "scope": "In-process ingestion, policy loading, decision and validation. Excludes process startup, perturbations and report writing."
+    },
+    "estimated_api_cost_eur_per_claim": 0
+  },
+  "cases": [
+    {
+      "claim_id": "HV2-01",
+      "expected": {
+        "claim_id": "HV2-01",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "rationale": "French wording, TTC 1,780 minus 250.",
+        "eligible_amount_eur": 1530
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-01",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": 1530,
+        "calculation": {
+          "repair_estimate_eur": 1780,
+          "deductible_eur": 250,
+          "eligible_amount_eur": 1530
+        },
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-front-dent",
+          "C-01",
+          "ev-policy-deductible",
+          "C-05"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-05"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The declared collision on 2026-05-12 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. Eligible amount is €1,530 from the €1,780 repair estimate less the €250 policy deductible, with a minimum of €0."
+      },
+      "citation_audit": {
+        "citations_total": 15,
+        "citations_resolved": 15,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.363188,
+      "cpu_ms": 3.363099
+    },
+    {
+      "claim_id": "HV2-02",
+      "expected": {
+        "claim_id": "HV2-02",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "rationale": "dd.mm.yyyy date, incl. VAT label.",
+        "eligible_amount_eur": 1800
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-02",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": 1800,
+        "calculation": {
+          "repair_estimate_eur": 2050,
+          "deductible_eur": 250,
+          "eligible_amount_eur": 1800
+        },
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-rear-right-scratch",
+          "C-01",
+          "ev-policy-deductible",
+          "C-05"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-05"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The declared collision on 2026-08-04 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. Eligible amount is €1,800 from the €2,050 repair estimate less the €250 policy deductible, with a minimum of €0."
+      },
+      "citation_audit": {
+        "citations_total": 15,
+        "citations_resolved": 15,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 2.837242,
+      "cpu_ms": 2.838142
+    },
+    {
+      "claim_id": "HV2-03",
+      "expected": {
+        "claim_id": "HV2-03",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "rationale": "Scanned quote, 'Net a payer'.",
+        "eligible_amount_eur": 2800
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-03",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": 2800,
+        "calculation": {
+          "repair_estimate_eur": 3400,
+          "deductible_eur": 600,
+          "eligible_amount_eur": 2800
+        },
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-front-windscreen",
+          "C-01",
+          "ev-policy-deductible",
+          "C-05"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-05"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The declared collision on 2026-04-04 falls within the 2026-03-01 to 2027-02-28 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. Eligible amount is €2,800 from the €3,400 repair estimate less the €600 policy deductible, with a minimum of €0."
+      },
+      "citation_audit": {
+        "citations_total": 15,
+        "citations_resolved": 15,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 1883.560742,
+      "cpu_ms": 7999.662893
+    },
+    {
+      "claim_id": "HV2-04",
+      "expected": {
+        "claim_id": "HV2-04",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-02"
+        ],
+        "rationale": "Mechanical failure, French wording (C-02)."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-04",
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "C-02"
+        ],
+        "clause_ids": [
+          "C-02"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "Policy HV2-POL-A was in force on 2026-06-18. The form reports mechanical failure without a collision. The description says “Le moteur a cassé sur l'autoroute, pas eu d'accident.”"
+      },
+      "citation_audit": {
+        "citations_total": 8,
+        "citations_resolved": 8,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 2.844866,
+      "cpu_ms": 11.845314
+    },
+    {
+      "claim_id": "HV2-05",
+      "expected": {
+        "claim_id": "HV2-05",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-01"
+        ],
+        "rationale": "Type collision, description denies it."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-05",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": null,
+        "fraud_risk": "unknown",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "C-01"
+        ],
+        "clause_ids": [
+          "C-01"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "The form classifies the incident as a collision. The description says “Panne électrique, aucune collision.” Resolve the conflict before deciding coverage."
+      },
+      "citation_audit": {
+        "citations_total": 3,
+        "citations_resolved": 3,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 2.829735,
+      "cpu_ms": 11.830246
+    },
+    {
+      "claim_id": "HV2-06",
+      "expected": {
+        "claim_id": "HV2-06",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01"
+        ],
+        "rationale": "Before policy start 2026-03-01."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-06",
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "C-01"
+        ],
+        "clause_ids": [
+          "C-01"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The collision on 2026-02-10 lacks an active collision guarantee. Policy dates are 2026-03-01 through 2027-02-28 and listed coverage is collision_damage, glass."
+      },
+      "citation_audit": {
+        "citations_total": 7,
+        "citations_resolved": 7,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.38845,
+      "cpu_ms": 15.389012
+    },
+    {
+      "claim_id": "HV2-07",
+      "expected": {
+        "claim_id": "HV2-07",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01"
+        ],
+        "rationale": "Theft-only policy."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-07",
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "C-01"
+        ],
+        "clause_ids": [
+          "C-01"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The collision on 2026-07-07 lacks an active collision guarantee. Policy dates are 2026-01-01 through 2026-12-31 and listed coverage is theft."
+      },
+      "citation_audit": {
+        "citations_total": 7,
+        "citations_resolved": 7,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.350867,
+      "cpu_ms": 12.351778
+    },
+    {
+      "claim_id": "HV2-08",
+      "expected": {
+        "claim_id": "HV2-08",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "rationale": "Form 4,100 vs estimate 1,200."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-08",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.7,
+        "fraud_risk": "high",
+        "fraud_signals": [
+          {
+            "signal": "material_amount_mismatch",
+            "weight": 0.7,
+            "citations": [
+              "ev-form-estimate-amount",
+              "ev-pdf-estimate-amount",
+              "C-04"
+            ]
+          }
+        ],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "C-01",
+          "C-04",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Collision coverage remains undetermined until a reviewer resolves the contradictions. The signals justify review and cannot establish fraud. The form declares €4,100, while the repair document lists €1,200, a difference of €2,900."
+      },
+      "citation_audit": {
+        "citations_total": 5,
+        "citations_resolved": 5,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.265031,
+      "cpu_ms": 12.265345
+    },
+    {
+      "claim_id": "HV2-09",
+      "expected": {
+        "claim_id": "HV2-09",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "rationale": "Estimate predates the incident."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-09",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.7,
+        "fraud_risk": "high",
+        "fraud_signals": [
+          {
+            "signal": "repair_predates_incident",
+            "weight": 0.7,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "C-04"
+            ]
+          }
+        ],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "C-01",
+          "C-04",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Collision coverage remains undetermined until a reviewer resolves the contradictions. The signals justify review and cannot establish fraud. The repair document dated 2026-10-02 predates the reported incident on 2026-10-20."
+      },
+      "citation_audit": {
+        "citations_total": 5,
+        "citations_resolved": 5,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.466301,
+      "cpu_ms": 15.460171
+    },
+    {
+      "claim_id": "HV2-10",
+      "expected": {
+        "claim_id": "HV2-10",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "rationale": "Photo shows rear damage only."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-10",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.7,
+        "fraud_risk": "high",
+        "fraud_signals": [
+          {
+            "signal": "photo_location_mismatch",
+            "weight": 0.35,
+            "citations": [
+              "ev-form-incident-description",
+              "ev-image-rear-smashed",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "signal": "photo_estimate_location_mismatch",
+            "weight": 0.35,
+            "citations": [
+              "ev-pdf-estimate-zone",
+              "ev-image-rear-smashed",
+              "C-01",
+              "C-04"
+            ]
+          }
+        ],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "C-01",
+          "C-04",
+          "ev-form-incident-description",
+          "ev-image-rear-smashed",
+          "ev-pdf-estimate-zone"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Collision coverage remains undetermined until a reviewer resolves the contradictions. The signals justify review and cannot establish fraud. The form describes “Front bumper hit by a reversing car.” (front), but ev-image-rear-smashed shows damage at rear. The repair estimate covers front, but ev-image-rear-smashed shows damage at rear."
+      },
+      "citation_audit": {
+        "citations_total": 6,
+        "citations_resolved": 6,
+        "findings_total": 3,
+        "findings_supported": 3,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.370808,
+      "cpu_ms": 15.371606
+    },
+    {
+      "claim_id": "HV2-11",
+      "expected": {
+        "claim_id": "HV2-11",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "Photo shows no damage."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-11",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-description",
+          "ev-image-intact",
+          "C-01",
+          "C-03"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-03"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "No supplied photo shows the declared damage. Absence in a photo does not prove fraud; a reviewer must confirm the damage."
+      },
+      "citation_audit": {
+        "citations_total": 4,
+        "citations_resolved": 4,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.39848,
+      "cpu_ms": 12.399171
+    },
+    {
+      "claim_id": "HV2-12",
+      "expected": {
+        "claim_id": "HV2-12",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "No evidence attached."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-12",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": null,
+        "fraud_risk": "unknown",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-pdf-estimate-document",
+          "C-03"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Coverage and fraud risk require review. No repair document is listed in the form."
+      },
+      "citation_audit": {
+        "citations_total": 2,
+        "citations_resolved": 2,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 2.326899,
+      "cpu_ms": 8.327876
+    },
+    {
+      "claim_id": "HV2-13",
+      "expected": {
+        "claim_id": "HV2-13",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "rationale": "Spoken French statement agrees.",
+        "eligible_amount_eur": 2050
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-13",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "eligible_amount_eur": 2050,
+        "calculation": {
+          "repair_estimate_eur": 2300,
+          "deductible_eur": 250,
+          "eligible_amount_eur": 2050
+        },
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "ev-form-incident-date",
+          "ev-form-policy-id",
+          "ev-policy-coverage",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-estimate-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-rear-smashed",
+          "ev-audio-v13",
+          "C-01",
+          "ev-policy-deductible",
+          "C-05"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-05"
+        ],
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "explanation": "The declared collision on 2026-09-12 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. 1 recorded statement(s) agree with the declaration. Eligible amount is €2,050 from the €2,300 repair estimate less the €250 policy deductible, with a minimum of €0."
+      },
+      "citation_audit": {
+        "citations_total": 16,
+        "citations_resolved": 16,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 11819.801433,
+      "cpu_ms": 29804.923579
+    },
+    {
+      "claim_id": "HV2-14",
+      "expected": {
+        "claim_id": "HV2-14",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "required_citations": [
+          "C-04"
+        ],
+        "rationale": "Spoken statement denies the collision."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-14",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0.35,
+        "fraud_risk": "medium",
+        "fraud_signals": [
+          {
+            "signal": "statement_denies_collision",
+            "weight": 0.35,
+            "citations": [
+              "ev-form-incident-type",
+              "ev-audio-v14",
+              "C-01",
+              "C-04"
+            ]
+          }
+        ],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "C-01",
+          "C-04",
+          "ev-audio-v14"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Fraud signals score 0.35, below the 0.70 fraud-review threshold. A reviewer should resolve them before coverage is decided. The form declares a collision, but the recorded statement (French) denies any collision."
+      },
+      "citation_audit": {
+        "citations_total": 4,
+        "citations_resolved": 4,
+        "findings_total": 2,
+        "findings_supported": 2,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 6541.691337,
+      "cpu_ms": 25951.251529
+    },
+    {
+      "claim_id": "HV2-15",
+      "expected": {
+        "claim_id": "HV2-15",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "Two different TTC totals."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-15",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": null,
+        "fraud_risk": "unknown",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-pdf-estimate-document",
+          "C-03"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Coverage and fraud risk require review. The repair document lacks a usable, unique amount or date."
+      },
+      "citation_audit": {
+        "citations_total": 2,
+        "citations_resolved": 2,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.44133,
+      "cpu_ms": 15.442949
+    },
+    {
+      "claim_id": "HV2-16",
+      "expected": {
+        "claim_id": "HV2-16",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "No glass clause in the contract."
+      },
+      "passed": true,
+      "error": null,
+      "observed": {
+        "claim_id": "HV2-16",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": null,
+        "fraud_risk": "unknown",
+        "fraud_signals": [],
+        "eligible_amount_eur": null,
+        "calculation": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-incident-description",
+          "C-03"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "A reviewer needs to verify the form's incident description and classification."
+      },
+      "citation_audit": {
+        "citations_total": 3,
+        "citations_resolved": 3,
+        "findings_total": 1,
+        "findings_supported": 1,
+        "issues": []
+      },
+      "extraction_checks": [],
+      "wall_ms": 3.279409,
+      "cpu_ms": 12.173153
+    }
+  ],
+  "perturbations": [],
+  "multimodal": {
+    "damage_model": {
+      "path": "models/vehide-yolov8s.pt",
+      "available": true
+    },
+    "ocr_available": true,
+    "detector_validation": {
+      "dataset": "VehiDE official validation split (not used for training)",
+      "images": 2324,
+      "model": "yolov8s.pt",
+      "mAP50": 0.46570542230868794,
+      "mAP50_95": 0.278114024562029,
+      "precision": 0.546591924300896,
+      "recall": 0.4690496618357341,
+      "per_class_mAP50": {
+        "scratch": 0.28595566404510053,
+        "dent": 0.2509337871000691,
+        "crack": 0.29222845348828674,
+        "broken_light": 0.5248587457725583,
+        "missing_part": 0.6365128629574519,
+        "puncture": 0.48446501744603127,
+        "broken_glass": 0.7849834253513178
+      },
+      "gpu_inference_ms_per_image": 21.79671631396642
+    },
+    "degradation": "A missing, unreadable or unanalysable photo or document, a missing model or a missing OCR engine produces a non-ok evidence status; the claim is routed to human review, never decided on it."
+  },
+  "unavailable_metrics": [
+    "Independent holdout accuracy",
+    "Confirmed-fraud precision, recall and F1",
+    "Photo-level damage accuracy on real claims (the detector is measured on VehiDE only)"
+  ]
+}

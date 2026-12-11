@@ -4,7 +4,7 @@ import re
 
 from .evidence import EvidenceError, VeriClaimError, valid_amount, valid_date, validate_store
 from .policy import clause_index, supports_clause
-from .zones import compatible, valid_zones
+from .zones import _plain, compatible, valid_zones
 
 FORM_TYPE = "ev-form-incident-type"
 FORM_DESCRIPTION = "ev-form-incident-description"
@@ -38,7 +38,10 @@ SIGNAL_WEIGHTS = {
 MEDIUM_RISK = 0.30
 MATERIAL_AMOUNT_EUR = 500
 MATERIAL_AMOUNT_PERCENT = 25
-NO_COLLISION = re.compile(r"\b(?:without (?:an? )?|no )collision\b", re.IGNORECASE)
+# A description that rules out a collision, in English or French (accents removed before matching).
+NO_COLLISION = re.compile(r"\b(?:(?:without (?:an? |any )?|no |not an? )(?:collision|crash|impact)"
+                          r"|(?:sans (?:aucune? |de |d'|la moindre )?|aucune? |pas (?:eu )?(?:de |d'))(?:collision|choc|accident|accrochage))\b",
+                          re.IGNORECASE)
 
 
 class CitationError(VeriClaimError):
@@ -274,7 +277,7 @@ def _mechanical_exclusion(facts, description):
 def _derive(facts):
     incident_type = _value(facts, FORM_TYPE, "incident_type", str)
     description = _value(facts, FORM_DESCRIPTION, "description", str)
-    if description and NO_COLLISION.search(description):
+    if description and NO_COLLISION.search(_plain(description)):
         if incident_type == "collision":
             return "undetermined", "human_review", None, [_finding(
                 "incident_description_conflict",
