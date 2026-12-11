@@ -25,6 +25,7 @@ def main(argv=None):
     evaluate_parser = commands.add_parser("evaluate", help="run the fixture evaluation and save JSON results")
     evaluate_parser.add_argument("--out", type=Path, required=True)
     evaluate_parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
+    evaluate_parser.add_argument("--holdout", action="store_true", help="labelled holdout pack: skip fixture perturbations")
     review_parser = commands.add_parser("review", help="write the reviewer screen (HTML) for every claim")
     review_parser.add_argument("--out", type=Path, required=True)
     review_parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
@@ -41,8 +42,9 @@ def main(argv=None):
         elif args.command == "decide":
             result = decide(read_json(args.store))
         elif args.command == "evaluate":
-            report = evaluate(args.data_root, args.out)
-            result = {"passed": report["passed"], "report": str(args.out / "evaluation.json"), **report["metrics"]}
+            report = evaluate(args.data_root, args.out, args.holdout)
+            result = {"passed": report["passed"], "report": str(args.out / "evaluation.json"), **report["metrics"],
+                      "misclassified": report["misclassified"]}
             exit_status = 0 if report["passed"] else 1
         else:
             store = ingest(args.claim_id, args.data_root)

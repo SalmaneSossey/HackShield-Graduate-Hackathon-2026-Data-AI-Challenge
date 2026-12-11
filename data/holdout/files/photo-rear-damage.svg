@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <title>Rear view, damaged bumper</title>
+  <desc>The rear bumper is cracked and pushed in.</desc>
+  <rect width="1200" height="700" fill="#f2f4f7"/>
+  <rect x="220" y="300" width="760" height="200" rx="60" fill="#dfe6ee" stroke="#33404f" stroke-width="10"/>
+  <circle cx="380" cy="510" r="60" fill="#33404f"/><circle cx="820" cy="510" r="60" fill="#33404f"/>
+  <rect x="810" y="320" width="160" height="110" fill="#d64545" opacity="0.8"/>
+  <text x="60" y="80" font-family="sans-serif" font-size="40" fill="#33404f">Rear view, damaged bumper</text>
+</svg>

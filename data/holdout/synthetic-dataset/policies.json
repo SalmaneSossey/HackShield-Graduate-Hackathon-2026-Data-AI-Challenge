@@ -1,0 +1,40 @@
+[
+  {
+    "policy_id": "HOL-POL-001",
+    "coverage": [
+      "collision_damage"
+    ],
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "HOL-POL-002",
+    "coverage": [
+      "theft",
+      "glass"
+    ],
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "HOL-POL-003",
+    "coverage": [
+      "collision_damage",
+      "glass"
+    ],
+    "effective_from": "2026-06-01",
+    "effective_to": "2027-05-31",
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "HOL-POL-004",
+    "coverage": [
+      "collision_damage"
+    ],
+    "effective_from": "2025-01-01",
+    "effective_to": "2025-12-31",
+    "deductible_eur": 400
+  }
+]

@@ -1,0 +1,258 @@
+[
+  {
+    "claim_id": "HOL-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "In force, collision covered, TTC 2,400 minus 500.",
+    "eligible_amount_eur": 1900
+  },
+  {
+    "claim_id": "HOL-002",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "Text PDF; zero deductible.",
+    "eligible_amount_eur": 1300
+  },
+  {
+    "claim_id": "HOL-003",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "Scanned PDF read by OCR.",
+    "eligible_amount_eur": 480
+  },
+  {
+    "claim_id": "HOL-004",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "English labels and amount format.",
+    "eligible_amount_eur": 2650
+  },
+  {
+    "claim_id": "HOL-005",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "No repair document (C-03)."
+  },
+  {
+    "claim_id": "HOL-006",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "Amount not identifiable (unlabelled)."
+  },
+  {
+    "claim_id": "HOL-007",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "rationale": "Form 6,800 vs estimate 1,600 (C-04)."
+  },
+  {
+    "claim_id": "HOL-008",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "rationale": "Estimate dated before the incident."
+  },
+  {
+    "claim_id": "HOL-009",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "rationale": "Policy has no collision_damage."
+  },
+  {
+    "claim_id": "HOL-010",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "rationale": "Policy expired 2025-12-31."
+  },
+  {
+    "claim_id": "HOL-011",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "rationale": "French wording of a mechanical failure (C-02)."
+  },
+  {
+    "claim_id": "HOL-012",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "rationale": "Mechanical failure without collision (C-02)."
+  },
+  {
+    "claim_id": "HOL-013",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "rationale": "Rear declared, front estimate and photo."
+  },
+  {
+    "claim_id": "HOL-014",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "rationale": "Photo shows front damage only."
+  },
+  {
+    "claim_id": "HOL-015",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "Photo shows no damage (C-03)."
+  },
+  {
+    "claim_id": "HOL-016",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "Listed photo file is missing."
+  },
+  {
+    "claim_id": "HOL-017",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "No theft clause in the contract."
+  },
+  {
+    "claim_id": "HOL-018",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "No glass clause in the contract."
+  },
+  {
+    "claim_id": "HOL-019",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "Deductible exceeds repair: €0.",
+    "eligible_amount_eur": 0
+  },
+  {
+    "claim_id": "HOL-020",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "rationale": "Unknown policy, cannot verify."
+  },
+  {
+    "claim_id": "HOL-021",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "rationale": "Incident before policy start 2026-06-01."
+  },
+  {
+    "claim_id": "HOL-022",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "rationale": "Two competing estimates."
+  },
+  {
+    "claim_id": "HOL-023",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "rationale": "Small form/estimate gap is not material.",
+    "eligible_amount_eur": 1150
+  },
+  {
+    "claim_id": "HOL-024",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-01"
+    ],
+    "rationale": "Type says collision, description denies it."
+  }
+]
