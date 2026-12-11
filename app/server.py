@@ -35,6 +35,7 @@ HOLDOUT_V2 = ROOT / "data" / "holdout-v2"
 PHOTO_DIRS = [Path(os.environ.get("VERICLAIM_DEMO_PHOTOS", ROOT / "data" / "demo-photos")),
               ROOT / "training" / "vehide_yolo" / "output_v5" / "samples"]
 WORKSPACES = {}
+MAX_WORKSPACES = 40
 LOCK = threading.Lock()
 
 
@@ -176,6 +177,9 @@ def _workspace(source, mutate):
     if mutate:
         mutate(root)
     WORKSPACES[token] = root
+    while len(WORKSPACES) > MAX_WORKSPACES:          # keep disk use bounded on a public server
+        old = WORKSPACES.pop(next(iter(WORKSPACES)))
+        shutil.rmtree(old.parent, ignore_errors=True)
     return token, root
 
 
@@ -338,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("PORT", 8700))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), port), Handler)
     print(f"VeriClaim demo on http://localhost:{port}", flush=True)
     server.serve_forever()
 
