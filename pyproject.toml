@@ -15,7 +15,6 @@ dependencies = ["jsonschema==4.25.1", "pypdf>=5", "pillow>=10.1"]
 multimodal = ["ultralytics>=8.3", "pypdfium2>=4", "rapidocr>=3"]
 # Recorded statements: MMS language ID, Whisper (fr/en), wav2vec2 Darija, MMS Amazigh. Needs ffmpeg.
 audio = ["torch>=2.2", "transformers>=4.44", "safetensors"]
-app = ["streamlit>=1.40"]
 
 [tool.setuptools]
 packages = ["vericlaim"]

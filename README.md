@@ -16,21 +16,20 @@ VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It re
 | Tests | 35 pass on a fresh clone with the base install |
 | Cost | €0 per claim: no paid API, everything runs locally on CPU |
 
-## Demo app
+## Demo
 
 ```bash
-pip install -e ".[app]"            # add ".[multimodal,audio]" for photos, OCR and speech
-streamlit run app/app.py           # http://localhost:8501
+python app/server.py               # then open http://localhost:8700  (no extra dependency)
 ```
 
-Ten one-click scenarios (the four official cases, a scanned estimate, a location conflict, a spoken statement that agrees and one that denies the collision, and two degraded inputs), **Submit your own claim** with your own estimate, photos and recording, a review queue (fraud reviews first), the evaluation, and the architecture. Each run shows the five steps of the brief: incoming claim → specialist outputs → EvidenceStore → decision with citations and fraud score → reviewer action.
+An inspection bench in the browser: pick a scenario and watch the claim go through the specialists live. The photo gets its detector boxes, the estimate's OCR lines light up as fields are extracted, and a voice statement shows its waveform, the detected language and the transcript. Then the evidence is racked, the blind arbiter ticks its checks and stamps the decision with the amount and the fraud dial. Hover any citation to light up its source. Twelve scenarios cover the four official cases, a scanned estimate, a location conflict, a statement that agrees and one that denies the collision, and degraded inputs; **Submit your own claim** takes your estimate, car photos and a voice note in any of the four languages. Photos, OCR and speech need the optional installs above; without them those inputs are routed to review, as documented. Two real-photo scenarios appear when a few VehiDE photos are placed in `data/demo-photos/` (the dataset is not redistributed).
 
 | | |
 | :---: | :---: |
-| ![Covered claim with findings and citations](docs/screenshots/01-covered-claim.png) | ![Spoken statement that denies the collision](docs/screenshots/02-spoken-statement.png) |
-| **Covered claim:** decision, amount, fraud score and every citation. | **Voice statement:** language detected, transcript, routed to review. |
-| ![Submit your own claim](docs/screenshots/03-own-claim.png) | ![Evaluation tab](docs/screenshots/04-evaluation.png) |
-| **Your own claim:** upload an estimate, photos and a recording. | **Evaluation:** holdouts, 26 checks, detector and speech metrics. |
+| ![Voice statement that agrees with the claim](docs/screenshots/01-voice-statement.png) | ![Scanned estimate read by OCR](docs/screenshots/02-scanned-estimate.png) |
+| **Voice statement:** language detected, transcript, covered automatically. | **Scanned estimate:** OCR lines highlighted where each field was read. |
+| ![Contradictions sent to fraud review](docs/screenshots/03-fraud-review.png) | ![Results](docs/screenshots/04-results.png) |
+| **Contradictions:** cited fraud signals, sent to fraud review. | **Results:** blind holdouts, behaviour checks, detector and speech metrics. |
 
 No install at all: the reviewer screens for the four official cases are in [results/review/index.html](results/review/index.html) (download and open in a browser).
 

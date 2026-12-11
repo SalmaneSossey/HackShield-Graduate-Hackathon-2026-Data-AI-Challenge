@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriClaim inspection bench</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a live demo shown to a jury on a projector
+   IDEA an inspection bench: a claim file passes three scanners, evidence is racked, the arbiter stamps it
+   PICTURE the bench itself: photo with detector boxes drawing in, document with OCR lines lighting up, voice waveform with transcript
+   COLOUR graphite night ground, one ink, a colour per modality (photo coral, document amber, voice mint) and verdict colours
+   TYPE Geist 700 for titles and figures + Geist text, Geist Mono only for evidence ids and source refs
+   LAYOUT laptop: scenario rail left, bench centre (photo | document, voice below), verdict column right; phone: stacked */
+:root{--bg:#0c0d10;--panel:#14161a;--panel2:#1a1d22;--line:#262a31;--line2:#323741;--ink:#eef0f3;--mute:#8d95a1;--dim:#5d646f;
+--photo:#ff6b81;--doc:#ffc53d;--voice:#3ee6a8;--form:#8fb4ff;--clause:#c4a7ff;--ok:#3ee6a8;--warn:#ffb547;--bad:#ff5d5d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:24px;padding:14px max(3vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.logo svg{width:22px;height:22px}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);cursor:pointer;font-weight:500}
+.nav button[aria-current=true]{color:var(--ink);background:var(--panel2)}
+.nav button:hover{color:var(--ink)}
+.team{margin-left:auto;color:var(--mute);font-size:13px}
+.view{padding:20px max(3vw,16px) 64px}
+.view[hidden]{display:none}
+.inspect{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;gap:18px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 96px);overflow:auto;padding-right:2px}
+.rail h3{font-size:13px;color:var(--mute);font-weight:500;margin:6px 4px}
+.sc{all:unset;cursor:pointer;display:block;padding:11px 12px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.sc:hover{background:var(--panel)}
+.sc[aria-pressed=true]{background:var(--panel2);border-color:var(--line2)}
+.sc b{display:block;font-weight:600;font-size:14.5px}
+.sc span{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.dots{display:flex;gap:5px;margin-top:7px}
+.dot{width:7px;height:7px;border-radius:50%}
+.own{margin-top:8px;border:1px dashed var(--line2)!important}
+.claimbar{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.claimbar>div{background:var(--panel);padding:12px 14px}
+.k{font-size:12.5px;color:var(--mute)}
+.v{font-weight:600;font-size:15px;margin-top:2px}
+.claimbar .v.big{font-size:17px;letter-spacing:-.01em}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
+.pane.voicepane{grid-column:1/-1}
+.pane[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.ph i{width:9px;height:9px;border-radius:50%}
+.ph b{font-weight:600}
+.ph small{color:var(--mute);font-size:12.5px;margin-left:auto;text-align:right}
+.pb{position:relative;flex:1;min-height:250px;display:grid;place-items:center;background:var(--bg)}
+.pf{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;min-height:46px;align-items:center}
+.empty{color:var(--dim);font-size:14px;text-align:center;padding:30px}
+.scan{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scan::after{content:"";position:absolute;left:0;right:0;height:38%;top:-40%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 22%,transparent) 70%,color-mix(in srgb,var(--c) 80%,transparent));border-bottom:2px solid var(--c);animation:sweep 1.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes sweep{to{top:105%}}
+.photo{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.photo img{max-width:100%;max-height:340px;display:block;border-radius:2px}
+.photo svg.boxes{position:absolute;pointer-events:none}
+.boxes rect{fill:none;stroke:var(--photo);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease forwards}
+.boxes rect.weak{stroke:var(--warn);stroke-dasharray:6 5;animation:fade .5s forwards;opacity:0}
+.tagbox{position:absolute;font:600 12px Geist;background:var(--photo);color:#1a0b0f;padding:2px 6px;border-radius:5px;opacity:0;animation:fade .3s forwards;white-space:nowrap}
+.tagbox.weak{background:var(--warn)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+.paper{width:100%;height:100%;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.paper .page{width:100%;max-height:150px;object-fit:cover;object-position:top;border-radius:6px;opacity:.9}
+.lines{background:#f4f1e8;color:#1d1b16;border-radius:6px;padding:12px 14px;font:13px/1.65 "Geist Mono",monospace;box-shadow:0 1px 0 #0004}
+.ln{display:flex;gap:10px;padding:0 4px;border-radius:4px;transition:background .3s}
+.ln em{font-style:normal;color:#9c958a;width:2.2em;flex:none;text-align:right}
+.ln.hit{background:color-mix(in srgb,var(--doc) 55%,transparent)}
+.ln.lit,.lit{outline:2px solid var(--ink);outline-offset:2px}
+.fact{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);font-size:13px;opacity:0;transform:translateY(6px);animation:rise .35s forwards}
+.fact b{font-weight:600}
+@keyframes rise{to{opacity:1;transform:none}}
+.wave{width:100%;height:120px;display:block}
+.voicebody{width:100%;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--voice);color:#04140d;cursor:pointer;display:grid;place-items:center}
+.lang{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.lang span{padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);font-size:12.5px;transition:all .25s}
+.lang span.on{background:var(--voice);color:#04140d;border-color:var(--voice);font-weight:600}
+.transcript{font-size:15px;line-height:1.6}
+.transcript span{opacity:.12;transition:opacity .25s}
+.transcript span.in{opacity:1}
+.side{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h4{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--mute)}
+.verdict{position:relative;overflow:hidden}
+.stamp{display:inline-block;font-weight:800;font-size:30px;letter-spacing:-.02em;padding:6px 14px;border:3px solid currentColor;border-radius:10px;transform:rotate(-4deg) scale(1.8);opacity:0}
+.stamp.go{animation:stamp .42s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:rotate(-4deg) scale(1);opacity:1}}
+.route{margin-top:12px;font-weight:600}
+.amount{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
+.calc{color:var(--mute);font-size:13px;margin-top:4px}
+.dial{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}
+.dial svg{width:120px;height:70px}
+.needle{transition:transform 1.1s cubic-bezier(.2,.9,.2,1);transform-origin:60px 62px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:13.5px;opacity:.25;transition:opacity .3s}
+.checks li.done{opacity:1}
+.checks li i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#0c0d10}
+.rack{display:flex;flex-wrap:wrap;gap:5px}
+.ev{font:12px "Geist Mono",monospace;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:scale(.8);animation:pop .25s forwards;cursor:default}
+.ev.bad{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);border-color:var(--warn)}
+@keyframes pop{to{opacity:1;transform:none}}
+.why{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.finding{padding:12px 0;border-top:1px solid var(--line)}
+.finding:first-of-type{border-top:0;padding-top:0}
+.finding code{font:12px "Geist Mono",monospace;color:var(--mute)}
+.finding p{margin:4px 0 8px}
+.cite{all:unset;cursor:pointer;font:12px "Geist Mono",monospace;padding:2px 7px;border-radius:6px;margin:0 4px 4px 0;display:inline-block;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.cite:hover,.cite:focus-visible{background:var(--c);color:#0c0d10}
+.signal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.bar{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bad)}
+.clause{padding:10px 0;border-top:1px solid var(--line);font-size:14px;transition:background .3s}
+.clause b{font-family:"Geist Mono",monospace;color:var(--clause);margin-right:6px}
+.evtable{width:100%;border-collapse:collapse;font-size:13px}
+.evtable td,.evtable th{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.evtable th{color:var(--mute);font-weight:500;border-top:0}
+.scroll{overflow-x:auto}
+.review form{display:grid;gap:10px}
+.review select,.review textarea,.drawer input,.drawer select,.drawer textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:15px}
+.btn{all:unset;cursor:pointer;text-align:center;background:var(--ink);color:#0c0d10;font-weight:600;padding:10px 16px;border-radius:10px}
+.btn:hover{background:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.status.live i{background:var(--voice);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.drawer{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#000a;padding:16px}
+.drawer[hidden]{display:none}
+.drawer .box{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:22px}
+.drawer h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.drop{border:1px dashed var(--line2);border-radius:12px;padding:12px;display:grid;gap:4px;cursor:pointer}
+.drop.has{border-color:var(--voice)}
+label{font-size:13px;color:var(--mute);display:grid;gap:5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.kpi span{color:var(--mute);font-size:13px}
+.resgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+.hbar .t{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--photo);width:0;transition:width 1s}
+.chk{display:inline-block;font:11.5px "Geist Mono",monospace;padding:3px 7px;border-radius:6px;margin:0 5px 5px 0;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.chk.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:6px 0 8px}
+.lede{color:var(--mute);font-size:17px;max-width:720px;margin:0 0 10px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.station{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.station b{display:block;margin:6px 0 4px}
+.station span{color:var(--mute);font-size:13px}
+.station .n{font:12px "Geist Mono",monospace;color:var(--dim)}
+.station::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--line2)}
+.station:last-child::after{display:none}
+.pulse{position:absolute;left:0;top:-1px;height:2px;width:30%;background:linear-gradient(90deg,transparent,var(--voice),transparent);animation:travel 2.4s linear infinite}
+@keyframes travel{from{left:-30%}to{left:100%}}
+.err{border-color:var(--bad)}
+@media (max-width:1200px){.inspect{grid-template-columns:230px minmax(0,1fr)}.side{grid-column:2;position:static}}
+@media (max-width:820px){.inspect{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.rail h3{display:none}.sc{min-width:200px;scroll-snap-align:start}.side{grid-column:1}.bench,.why,.resgrid{grid-template-columns:minmax(0,1fr)}.claimbar{grid-template-columns:repeat(2,minmax(0,1fr))}.claimbar>div:first-child{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.team{display:none}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3.5v6.2c0 4.7-3.4 8.6-8 10.3-4.6-1.7-8-5.6-8-10.3V5.5L12 2z" fill="#3ee6a8"/><path d="M8 12.2l2.6 2.6L16.2 9" stroke="#0c0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>VeriClaim</div>
+  <nav class="nav">
+    <button data-view="inspect" aria-current="true">Inspect a claim</button>
+    <button data-view="results" aria-current="false">Results</button>
+    <button data-view="how" aria-current="false">How it works</button>
+  </nav>
+  <div class="team">Team Argonath · AXA HackShield 2026</div>
+</header>
+
+<main id="inspect" class="view">
+  <div class="inspect">
+    <aside class="rail" id="rail"><h3>Scenarios</h3></aside>
+    <section>
+      <div class="claimbar" id="claimbar">
+        <div data-ev="ev-form-incident-description"><div class="k">Declared</div><div class="v big" id="cDesc">Pick a scenario</div></div>
+        <div data-ev="ev-form-incident-date"><div class="k">Incident</div><div class="v" id="cDate">—</div></div>
+        <div data-ev="ev-form-estimate-amount"><div class="k">Declared amount</div><div class="v" id="cAmount">—</div></div>
+        <div data-ev="ev-policy-coverage"><div class="k">Policy</div><div class="v" id="cPolicy">—</div></div>
+        <div data-ev="ev-policy-deductible"><div class="k">Deductible</div><div class="v" id="cDed">—</div></div>
+      </div>
+      <div class="bench">
+        <div class="pane" id="photoPane" style="--c:var(--photo)">
+          <div class="ph"><i style="background:var(--photo)"></i><b>Vision</b><small id="photoModel">YOLOv8s · trained on VehiDE</small></div>
+          <div class="pb" id="photoBody"><div class="empty">Damage photos appear here</div></div>
+          <div class="pf" id="photoFacts"></div>
+        </div>
+        <div class="pane" id="docPane" style="--c:var(--doc)">
+          <div class="ph"><i style="background:var(--doc)"></i><b>Document</b><small id="docModel">text · PDF · OCR</small></div>
+          <div class="pb" id="docBody"><div class="empty">The repair estimate appears here</div></div>
+          <div class="pf" id="docFacts"></div>
+        </div>
+        <div class="pane voicepane" id="voicePane" style="--c:var(--voice)" hidden>
+          <div class="ph"><i style="background:var(--voice)"></i><b>Voice</b><small id="voiceModel">language detected automatically</small></div>
+          <div class="pb" id="voiceBody" style="min-height:170px"></div>
+          <div class="pf" id="voiceFacts"></div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="card"><h4>Why: findings, each with its evidence</h4><div id="findings"><div class="empty">Run a scenario to see the reasoning.</div></div></div>
+        <div class="card"><h4>Fraud signals</h4><div id="signals"><div class="empty">—</div></div><h4 style="margin-top:16px">Contract clauses cited</h4><div id="clauses"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h4>EvidenceStore: the only input the arbiter receives</h4><div class="scroll"><table class="evtable" id="evtable"></table></div></div>
+    </section>
+    <aside class="side">
+      <div class="card verdict" id="verdict">
+        <h4>Decision</h4>
+        <div class="stamp" id="stamp">—</div>
+        <div class="route" id="route"></div>
+        <div class="amount" id="amount">—</div>
+        <div class="calc" id="calc">Eligible amount</div>
+        <div class="dial">
+          <svg viewBox="0 0 120 70"><path d="M8 62a52 52 0 0 1 104 0" fill="none" stroke="#262a31" stroke-width="10" stroke-linecap="round"/>
+            <path d="M8 62a52 52 0 0 1 104 0" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/>
+            <defs><linearGradient id="g"><stop offset="0" stop-color="#3ee6a8"/><stop offset=".55" stop-color="#ffb547"/><stop offset=".75" stop-color="#ff5d5d"/></linearGradient></defs>
+            <g class="needle" id="needle" style="transform:rotate(-90deg)"><line x1="60" y1="62" x2="60" y2="18" stroke="#eef0f3" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="62" r="5" fill="#eef0f3"/></g></svg>
+          <div><div class="k">Fraud risk</div><div class="v" id="risk">—</div><div class="calc">review at 0.70 · a signal is never proof</div></div>
+        </div>
+      </div>
+      <div class="card"><h4>Blind arbiter checks</h4><ul class="checks" id="checks"></ul></div>
+      <div class="card"><h4>Evidence racked <span id="evcount"></span></h4><div class="rack" id="rack"></div><div class="calc" id="timing" style="margin-top:10px"></div></div>
+      <div class="card review" id="review" hidden><h4>Human in the loop</h4>
+        <form id="reviewForm"><select id="outcome"><option>Covered</option><option>Not covered</option><option>Refer to fraud investigation</option><option>Request more evidence</option></select>
+        <textarea id="note" rows="3" required placeholder="What you checked, for the audit trail"></textarea><button class="btn" type="submit">Record review</button></form>
+        <div class="calc" id="reviewLog"></div></div>
+    </aside>
+  </div>
+</main>
+
+<section id="results" class="view" hidden>
+  <h1>Measured, not promised.</h1>
+  <p class="lede">Blind holdouts were written before their first run, with the code frozen and run once. The detector and the speech models are measured on public test sets.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="resgrid">
+    <div class="card"><h4>Decisions by test set</h4><div class="scroll"><table class="evtable" id="sets"></table></div></div>
+    <div class="card"><h4>Speech, language never given</h4><div class="scroll"><table class="evtable" id="audioT"></table></div></div>
+    <div class="card"><h4 id="detTitle">Damage detector per class</h4><div id="det"></div></div>
+    <div class="card"><h4 id="chkTitle">Behaviour checks</h4><div id="chk"></div></div>
+  </div>
+</section>
+
+<section id="how" class="view" hidden>
+  <h1>AI reads. Code decides.</h1>
+  <p class="lede">Models only turn files into evidence records with a source and a confidence. A deterministic arbiter that never sees the raw files decides from those records, and an audit replays every finding before anything leaves the system.</p>
+  <div class="flow">
+    <div class="station"><div class="pulse"></div><div class="n">input</div><b>Claim file</b><span>form, estimate as text, PDF or scan, photos, voice in any of four languages</span></div>
+    <div class="station"><div class="n">AI reads</div><b>Specialists</b><span>OCR · YOLOv8s trained on VehiDE · MMS language ID · Whisper, wav2vec2 Darija, MMS Amazigh</span></div>
+    <div class="station"><div class="n">contract</div><b>EvidenceStore</b><span>schema-validated; every record cites a file and a line, page or pixel box</span></div>
+    <div class="station"><div class="n">code decides</div><b>Blind arbiter</b><span>fixed rules over the store; it cannot open a file</span></div>
+    <div class="station"><div class="n">trust</div><b>Citation audit</b><span>invented or unsupported citations are rejected and sent to a person</span></div>
+  </div>
+  <div class="resgrid">
+    <div class="card"><h4>Fraud score: fixed, documented weights</h4><div id="weights"></div><p class="calc">Score is the capped sum. At 0.70 or more the claim goes to fraud review, from 0.30 to human review. A signal is never proof of fraud (clause C-04).</p></div>
+    <div class="card"><h4>Always sent to a person</h4><ul style="margin:0;padding-left:18px;line-height:1.8">
+      <li>missing, unreadable or ambiguous documents</li><li>photos or recordings that cannot be analysed</li><li>photos that show no damage</li>
+      <li>any fraud signal</li><li>theft and glass (no clause in the contract)</li><li>unknown or incomplete policies</li><li>any citation-audit failure</li></ul></div>
+  </div>
+</section>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="box">
+    <h2>Submit your own claim</h2>
+    <p class="calc" style="margin:0 0 14px">Drop a repair estimate, car photos and a voice note in any of the four languages. Nothing leaves this machine.</p>
+    <form id="ownForm" style="display:grid;gap:12px">
+      <div class="grid3">
+        <label>Incident date<input id="fDate" type="date" value="2026-11-17"></label>
+        <label>Type<select id="fType"><option>collision</option><option>mechanical_failure</option><option>theft</option><option>glass</option></select></label>
+        <label>Declared amount (€)<input id="fAmount" type="number" min="0" value="1850"></label>
+      </div>
+      <label>What happened<input id="fDesc" value="Rear window smashed and rear panel dented in a car park."></label>
+      <label>Policy<select id="fPolicy"></select></label>
+      <div class="grid3">
+        <label class="drop" id="dEstimate">Repair estimate<span class="calc">txt, PDF or photo of it</span><input id="fEstimate" type="file" accept=".txt,.pdf,.png,.jpg,.jpeg" hidden></label>
+        <label class="drop" id="dPhotos">Car photos<span class="calc">jpg, png</span><input id="fPhotos" type="file" accept=".jpg,.jpeg,.png,.webp,.svg" multiple hidden></label>
+        <label class="drop" id="dVoice">Voice statement<span class="calc">wav, mp3, m4a, ogg</span><input id="fVoice" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.webm,.flac" hidden></label>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" id="cancelOwn">Cancel</button><button class="btn" type="submit">Inspect claim</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
+const COLOR = {form:"var(--form)", pdf:"var(--doc)", image:"var(--photo)", audio:"var(--voice)", contract:"var(--clause)"};
+const MOD = {photo:"var(--photo)", text:"var(--doc)", scan:"var(--doc)", voice:"var(--voice)", form:"var(--form)"};
+const eur = n => n == null ? "—" : "€" + Number(n).toLocaleString("en-US");
+let runId = 0, current = null;
+
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".nav button").forEach(x => x.setAttribute("aria-current", x === b));
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== b.dataset.view);
+  if (b.dataset.view !== "inspect") loadMetrics();
+});
+
+async function init() {
+  const scenarios = await (await fetch("/api/scenarios")).json();
+  const rail = $("#rail");
+  rail.insertAdjacentHTML("beforeend", scenarios.map(s => `<button class="sc" data-id="${esc(s.id)}" aria-pressed="false"><b>${esc(s.title)}</b><span>${esc(s.note)}</span>
+    <div class="dots">${s.modalities.map(m => `<i class="dot" title="${esc(m)}" style="background:${MOD[m]}"></i>`).join("")}</div></button>`).join("")
+    + `<button class="sc own" id="ownBtn"><b>Submit your own claim</b><span>Your estimate, photos and voice note.</span></button>`);
+  rail.querySelectorAll(".sc[data-id]").forEach(b => b.onclick = () => runScenario(b.dataset.id, b));
+  $("#ownBtn").onclick = () => $("#drawer").hidden = false;
+  rail.querySelector(".sc[data-id]")?.click();
+}
+
+function scanning(on) {
+  for (const id of ["#photoBody", "#docBody", "#voiceBody"]) {
+    const el = $(id);
+    el.querySelector(".scan")?.remove();
+    if (on) el.insertAdjacentHTML("beforeend", `<div class="scan"></div>`);
+  }
+}
+
+function resetBench(note) {
+  $("#photoBody").innerHTML = `<div class="empty">Reading photos…</div>`;
+  $("#docBody").innerHTML = `<div class="empty">Reading the estimate…</div>`;
+  $("#voiceBody").innerHTML = `<div class="empty">Listening…</div>`;
+  for (const id of ["#photoFacts", "#docFacts", "#voiceFacts", "#rack", "#checks", "#signals", "#clauses", "#findings"]) $(id).innerHTML = "";
+  $("#findings").innerHTML = `<div class="empty">${esc(note || "")}</div>`;
+  $("#evtable").innerHTML = ""; $("#stamp").className = "stamp"; $("#stamp").textContent = "…";
+  $("#route").textContent = ""; $("#amount").textContent = "—"; $("#calc").textContent = "Eligible amount"; $("#risk").textContent = "—";
+  $("#needle").style.transform = "rotate(-90deg)"; $("#review").hidden = true; $("#timing").innerHTML = `<span class="status live"><i></i>specialists working</span>`;
+  scanning(true);
+}
+
+async function runScenario(id, button) {
+  document.querySelectorAll(".sc").forEach(b => b.setAttribute("aria-pressed", b === button));
+  const note = button.querySelector("span").textContent;
+  const voice = button.innerHTML.includes("var(--voice)");
+  $("#voicePane").hidden = !voice;
+  resetBench(voice ? "Speech models load on the first voice claim; this can take ~20 s." : "");
+  const my = ++runId;
+  const res = await fetch("/api/run", {method: "POST", body: JSON.stringify({scenario: id})});
+  const data = await res.json();
+  if (my !== runId) return;
+  await play(data, my);
+}
+
+async function play(data, my) {
+  current = data;
+  if (data.error && !data.store) { $("#findings").innerHTML = `<div class="empty">${esc(data.error)}</div>`; return; }
+  const store = data.store, ev = Object.fromEntries(store.evidences.map(e => [e.evidence_id, e]));
+  const c = data.claim || {}, p = data.policy;
+  $("#cDesc").textContent = c.incident?.description || "—";
+  $("#cDate").textContent = `${c.incident?.date || "—"} · ${c.incident?.type || ""}`;
+  $("#cAmount").textContent = eur(c.estimated_amount_eur);
+  $("#cPolicy").textContent = p ? p.coverage.join(", ").replaceAll("_", " ") : (c.policy_id || "—");
+  $("#cDed").textContent = p ? eur(p.deductible_eur) : "—";
+  const photos = store.evidences.filter(e => e.source_type === "image");
+  const audio = store.evidences.filter(e => e.source_type === "audio");
+  $("#voicePane").hidden = !audio.length;
+  scanning(false);
+  await Promise.all([showPhotos(photos, data, my), showDoc(data, ev, my), showVoice(audio, data, my)]);
+  if (my !== runId) return;
+  await showRack(store, my);
+  await showVerdict(data, my);
+  showWhy(data, ev);
+}
+
+async function showPhotos(photos, data, my) {
+  const body = $("#photoBody"), facts = $("#photoFacts");
+  if (!photos.length) { body.innerHTML = `<div class="empty">No photo attached</div>`; return; }
+  const item = photos.find(p => p.attributes.status === "ok" && p.attributes.detections?.length) || photos[0];
+  const a = item.attributes;
+  $("#photoModel").textContent = a.reader === "svg-annotation" ? "illustration · read from its annotation" : "YOLOv8s · trained on VehiDE";
+  if (a.status !== "ok") {
+    body.innerHTML = `<div class="empty" style="color:var(--warn)">⚠ ${esc(item.claim)}</div>`;
+    facts.innerHTML = `<span class="fact" data-ev="${esc(item.evidence_id)}"><b>${esc(a.status)}</b> → human review</span>`;
+    return;
+  }
+  body.innerHTML = `<div class="photo" data-ev="${esc(item.evidence_id)}"><img alt="claim photo" src="${esc(data.media[item.evidence_id])}"><div class="scan" style="--c:var(--photo)"></div></div>`;
+  const img = body.querySelector("img");
+  await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
+  await sleep(900); if (my !== runId) return;
+  body.querySelector(".scan")?.remove();
+  const dets = a.detections || [];
+  if (dets.length) {
+    const [W, H] = a.image_size, r = img.getBoundingClientRect(), box = body.querySelector(".photo").getBoundingClientRect();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "boxes"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    Object.assign(svg.style, {left: r.left - box.left + "px", top: r.top - box.top + "px", width: r.width + "px", height: r.height + "px"});
+    body.querySelector(".photo").appendChild(svg);
+    for (const d of dets.slice(0, 6)) {
+      const [x1, y1, x2, y2] = d.box_xyxy, weak = d.confidence < 0.35;
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      Object.entries({x: x1, y: y1, width: x2 - x1, height: y2 - y1}).forEach(([k, v]) => rect.setAttribute(k, v));
+      if (weak) rect.classList.add("weak");
+      rect.style.setProperty("--len", 2 * (x2 - x1 + y2 - y1));
+      svg.appendChild(rect);
+      const t = document.createElement("div");
+      t.className = "tagbox" + (weak ? " weak" : "");
+      t.textContent = `${d.class.replace("_", " ")} ${d.confidence.toFixed(2)}`;
+      Object.assign(t.style, {left: r.left - box.left + x1 / W * r.width + "px", top: Math.max(0, r.top - box.top + y1 / H * r.height - 22) + "px"});
+      body.querySelector(".photo").appendChild(t);
+      await sleep(420); if (my !== runId) return;
+    }
+    facts.innerHTML = [...new Set(dets.filter(d => d.confidence >= .35).map(d => d.class))].map((k, i) =>
+      `<span class="fact" style="animation-delay:${i * 90}ms" data-ev="${esc(item.evidence_id)}"><b>${esc(k.replace("_", " "))}</b></span>`).join("")
+      + `<span class="fact" style="animation-delay:300ms">${dets.length} region(s) · ${photos.length} photo(s)</span>`;
+  } else {
+    facts.innerHTML = `<span class="fact" data-ev="${esc(item.evidence_id)}"><b>${a.damage_detected ? "damage" : "no damage"}</b> ${esc((a.damage_zones || []).join(", "))}</span>`
+      + photos.slice(1).map(p => `<span class="fact" data-ev="${esc(p.evidence_id)}">${esc(p.evidence_id.replace("ev-image-", ""))}: ${p.attributes.damage_detected ? "damage" : p.attributes.status === "ok" ? "no damage" : esc(p.attributes.status)}</span>`).join("");
+  }
+}
+
+async function showDoc(data, ev, my) {
+  const body = $("#docBody"), facts = $("#docFacts"), doc = data.documents[0];
+  const status = ev["ev-pdf-estimate-document"]?.attributes;
+  if (!doc || !doc.lines.length) {
+    body.innerHTML = `<div class="empty" style="color:var(--warn)">⚠ ${esc(ev["ev-pdf-estimate-document"]?.claim || "No estimate")}</div>`;
+    facts.innerHTML = `<span class="fact" data-ev="ev-pdf-estimate-document"><b>${esc(status?.status || "missing")}</b> → human review</span>`;
+    $("#docModel").textContent = "nothing to read"; return;
+  }
+  $("#docModel").textContent = {text: "plain text", pdf_text_layer: "PDF text layer", ocr: "OCR · RapidOCR"}[doc.method] || doc.method || "";
+  body.innerHTML = `<div class="paper">${doc.image ? `<img class="page" alt="scanned page" src="${esc(doc.image)}">` : ""}
+    <div class="lines">${doc.lines.map((l, i) => `<div class="ln" data-ref="${esc(l.ref)}"><em>${i + 1}</em><span>${esc(l.text)}</span></div>`).join("")}</div></div>
+    ${doc.method === "ocr" ? `<div class="scan" style="--c:var(--doc)"></div>` : ""}`;
+  await sleep(doc.method === "ocr" ? 1400 : 500); if (my !== runId) return;
+  body.querySelector(".scan")?.remove();
+  const fields = [["ev-pdf-estimate-amount", "amount_eur", v => eur(v)], ["ev-pdf-estimate-date", "estimate_date", v => v], ["ev-pdf-estimate-zone", "zones", v => v.join(", ")]];
+  for (const [id, key, fmt] of fields) {
+    const e = ev[id]; if (!e) continue;
+    const line = body.querySelector(`.ln[data-ref="${CSS.escape(e.source_ref)}"]`);
+    if (line) { line.classList.add("hit"); line.dataset.ev = id; }
+    const ok = e.attributes.status === "ok";
+    facts.insertAdjacentHTML("beforeend", `<span class="fact" data-ev="${esc(id)}" ${ok ? "" : 'style="color:var(--warn)"'}>${esc(id.split("-").pop())} <b>${ok ? esc(fmt(e.attributes[key])) : esc(e.attributes.status)}</b></span>`);
+    await sleep(380); if (my !== runId) return;
+  }
+}
+
+async function showVoice(audio, data, my) {
+  if (!audio.length) return;
+  const item = audio[0], a = item.attributes, body = $("#voiceBody"), facts = $("#voiceFacts");
+  const url = data.media[item.evidence_id];
+  body.innerHTML = `<div class="voicebody" data-ev="${esc(item.evidence_id)}"><button class="play" id="playBtn" aria-label="Play recording"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+    <div><canvas class="wave" id="wave"></canvas><div class="lang" id="langs">${["French","English","Darija","Amazigh"].map(l => `<span>${l}</span>`).join("")}</div>
+    <div class="transcript" id="tx" dir="auto"></div></div></div>`;
+  const audioEl = new Audio(url);
+  $("#playBtn").onclick = () => audioEl.paused ? audioEl.play().catch(() => {}) : audioEl.pause();
+  drawWave(url);
+  const target = a.status === "ok" ? ({fra: "French", eng: "English", ara: "Darija", ary: "Darija", mey: "Darija"}[a.language] || "Amazigh") : null;
+  const chips = [...document.querySelectorAll("#langs span")];
+  for (let i = 0; i < 6; i++) { chips.forEach((c, j) => c.classList.toggle("on", j === i % 4)); await sleep(160); if (my !== runId) return; }
+  chips.forEach(c => c.classList.toggle("on", c.textContent === target));
+  if (a.status !== "ok") { $("#tx").innerHTML = `<span class="in" style="color:var(--warn)">⚠ ${esc(item.claim)}</span>`; return; }
+  $("#voiceModel").textContent = `${a.language_label} · ${a.language_confidence.toFixed(2)} · ${a.asr_model.split("/").pop()}`;
+  const words = a.transcript.split(/\s+/);
+  $("#tx").innerHTML = words.map(w => `<span>${esc(w)}</span> `).join("");
+  const spans = [...document.querySelectorAll("#tx span")];
+  for (const s of spans) { s.classList.add("in"); await sleep(55); if (my !== runId) return; }
+  facts.innerHTML = [a.denies_collision ? `<span class="fact" style="color:var(--bad)"><b>denies collision</b></span>` : a.mentions_collision ? `<span class="fact"><b>collision described</b></span>` : "",
+    a.zones?.length ? `<span class="fact">location <b>${esc(a.zones.join(", "))}</b></span>` : "",
+    a.mentions_mechanical ? `<span class="fact">mentions <b>mechanical failure</b></span>` : "",
+    a.statement_date ? `<span class="fact">date <b>${esc(a.statement_date)}</b></span>` : ""].join("");
+}
+
+async function drawWave(url) {
+  const cv = $("#wave"); if (!cv) return;
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  let peaks = Array.from({length: 120}, (_, i) => .2 + .6 * Math.abs(Math.sin(i * .37)) * Math.abs(Math.sin(i * .11)));
+  try {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ch = (await ctx.decodeAudioData(buf)).getChannelData(0), n = Math.floor(W / 4), step = Math.floor(ch.length / n);
+    peaks = Array.from({length: n}, (_, i) => { let m = 0; for (let j = i * step; j < (i + 1) * step; j += 16) m = Math.max(m, Math.abs(ch[j])); return m; });
+    const max = Math.max(...peaks) || 1; peaks = peaks.map(p => p / max);
+  } catch (e) {}
+  const color = getComputedStyle(document.body).getPropertyValue("--voice").trim() || "#3ee6a8";
+  for (let k = 1; k <= 20; k++) {
+    g.clearRect(0, 0, W, H); g.fillStyle = color;
+    peaks.forEach((p, i) => { const h = Math.max(2, p * (H - 8) * k / 20); g.fillRect(i * (W / peaks.length), (H - h) / 2, Math.max(1.5, W / peaks.length - 1.5), h); });
+    await sleep(25);
+  }
+}
+
+async function showRack(store, my) {
+  const rack = $("#rack"), items = store.evidences.filter(e => e.source_type !== "contract");
+  $("#evcount").textContent = `· ${items.length} records`;
+  for (const e of items) {
+    const bad = (e.attributes?.status || "ok") !== "ok";
+    rack.insertAdjacentHTML("beforeend", `<span class="ev ${bad ? "bad" : ""}" data-ev="${esc(e.evidence_id)}" style="--c:${COLOR[e.source_type]}" title="${esc(e.claim)}">${esc(e.evidence_id.replace(/^ev-/, ""))}</span>`);
+    await sleep(45); if (my !== runId) return;
+  }
+}
+
+const CHECKS = [
+  ["Description matches the incident type", ["incident_description_conflict", "incident_type_review"]],
+  ["All evidence present and readable", ["evidence_review", "photo_evidence_review", "statement_evidence_review"]],
+  ["Amounts agree (form vs estimate)", ["material_amount_mismatch"]],
+  ["Estimate dated after the incident", ["repair_predates_incident"]],
+  ["Damage location consistent", ["photo_location_mismatch", "estimate_location_mismatch", "photo_estimate_location_mismatch", "statement_location_mismatch"]],
+  ["Photos confirm the damage", ["photo_damage_unconfirmed"]],
+  ["Statement consistent with the form", ["statement_denies_collision", "statement_date_mismatch"]],
+  ["Policy in force and covering it", ["collision_policy_ineligible", "policy_review", "mechanical_policy_review", "mechanical_policy_period_review", "mechanical_exclusion"]],
+];
+
+async function showVerdict(data, my) {
+  const d = data.decision, list = $("#checks");
+  if (!d) {
+    $("#stamp").textContent = "Rejected"; $("#stamp").style.color = "var(--bad)"; $("#stamp").classList.add("go");
+    $("#route").textContent = `${data.error?.code}: sent to a person`; $("#timing").textContent = ""; return;
+  }
+  const rules = new Set([...d.findings.map(f => f.rule), ...d.fraud_signals.map(s => s.signal)]);
+  const auto = d.route === "automatic";
+  list.innerHTML = CHECKS.map(([label]) => `<li><i>·</i><span>${label}</span></li>`).join("") + `<li><i>·</i><span>Every citation audited</span></li>`;
+  const lis = [...list.children];
+  for (const [i, [label, keys]] of CHECKS.entries()) {
+    const failed = keys.some(k => rules.has(k)) && !(keys.includes("mechanical_exclusion") && rules.has("mechanical_exclusion") && false);
+    const exclusion = rules.has("mechanical_exclusion") && keys.includes("mechanical_exclusion");
+    const state = failed ? (exclusion ? ["✕", "var(--bad)"] : ["!", "var(--warn)"]) : auto ? ["✓", "var(--ok)"] : ["–", "var(--line2)"];
+    const li = lis[i]; li.classList.add("done"); li.querySelector("i").textContent = state[0]; li.querySelector("i").style.background = state[1];
+    await sleep(150); if (my !== runId) return;
+  }
+  const last = lis.at(-1); last.classList.add("done"); last.querySelector("i").textContent = "✓"; last.querySelector("i").style.background = "var(--ok)";
+  await sleep(250);
+  const tone = d.route === "fraud_review" ? "var(--bad)" : d.route === "human_review" ? "var(--warn)" : d.decision === "covered" ? "var(--ok)" : "var(--bad)";
+  const word = {covered: "Covered", not_covered: "Not covered", undetermined: d.route === "fraud_review" ? "Fraud review" : "Human review"}[d.decision];
+  const st = $("#stamp"); st.textContent = word; st.style.color = tone; st.classList.remove("go"); void st.offsetWidth; st.classList.add("go");
+  $("#route").innerHTML = `<span style="color:${tone}">${{automatic: "Decided automatically", human_review: "Sent to a claims handler", fraud_review: "Sent to fraud review"}[d.route]}</span>`;
+  const target = d.eligible_amount_eur;
+  if (target != null) { for (let k = 0; k <= 24; k++) { $("#amount").textContent = eur(Math.round(target * k / 24)); await sleep(22); } }
+  else $("#amount").textContent = "—";
+  $("#calc").textContent = d.calculation ? `${eur(d.calculation.repair_estimate_eur)} estimate − ${eur(d.calculation.deductible_eur)} deductible` : "No payment decided automatically";
+  const s = d.fraud_score;
+  $("#needle").style.transform = `rotate(${-90 + 180 * Math.min(1, s ?? 0)}deg)`;
+  $("#risk").innerHTML = s == null ? "not assessed" : `<span style="color:${s >= .7 ? "var(--bad)" : s >= .3 ? "var(--warn)" : "var(--ok)"}">${esc(d.fraud_risk)} · ${s.toFixed(2)}</span>`;
+  $("#timing").textContent = `Specialists ${data.timings.specialists_ms < 1000 ? data.timings.specialists_ms.toFixed(0) + " ms" : (data.timings.specialists_ms / 1000).toFixed(1) + " s"} · arbiter + audit ${data.timings.arbiter_ms.toFixed(1)} ms · €0, all local`;
+  $("#review").hidden = !d.needs_human_review;
+}
+
+function cite(ref, ev) {
+  const type = ref.startsWith("C-") ? "contract" : (ev[ref]?.source_type || "form");
+  return `<button class="cite" data-cite="${esc(ref)}" style="--c:${COLOR[type]}" title="${esc(ev[ref]?.claim || ref)}">${esc(ref.replace(/^ev-/, ""))}</button>`;
+}
+
+function showWhy(data, ev) {
+  const d = data.decision;
+  if (!d) { $("#findings").innerHTML = `<div class="empty">${esc(data.error?.message)}</div>`; return; }
+  $("#findings").innerHTML = d.findings.map(f => `<div class="finding"><code>${esc(f.rule)}</code><p>${esc(f.text)}</p>${f.citations.map(r => cite(r, ev)).join("")}</div>`).join("");
+  $("#signals").innerHTML = d.fraud_signals.length ? d.fraud_signals.map(s => `<div class="signal"><span>${esc(s.signal.replaceAll("_", " "))}</span><b>+${s.weight.toFixed(2)}</b><div class="bar"><i style="width:${s.weight * 100}%"></i></div></div>`).join("")
+    : `<div class="calc">No fraud signal fired.</div>`;
+  $("#clauses").innerHTML = Object.entries(d.sources).filter(([k]) => k.startsWith("C-")).map(([k, v]) => `<div class="clause" data-ev="${esc(k)}"><b>${esc(k)}</b>${esc(v.claim)}</div>`).join("");
+  const cited = new Set(d.citations);
+  $("#evtable").innerHTML = `<tr><th></th><th>Evidence</th><th>Says</th><th>Source</th><th>Conf.</th></tr>` + data.store.evidences.filter(e => e.source_type !== "contract").map(e =>
+    `<tr data-ev="${esc(e.evidence_id)}"><td>${cited.has(e.evidence_id) ? "★" : ""}</td><td><span class="mono" style="color:${COLOR[e.source_type]}">${esc(e.evidence_id)}</span></td><td>${esc(e.claim)}</td><td class="mono" style="color:var(--mute);overflow-wrap:anywhere">${esc(e.source_ref)}</td><td>${e.confidence.toFixed(2)}</td></tr>`).join("");
+}
+
+document.addEventListener("mouseover", e => {
+  const c = e.target.closest("[data-cite]");
+  document.querySelectorAll(".lit").forEach(x => x.classList.remove("lit"));
+  if (!c) return;
+  const ref = c.dataset.cite;
+  document.querySelectorAll(`[data-ev="${CSS.escape(ref)}"]`).forEach(x => x.classList.add("lit"));
+});
+
+$("#reviewForm").onsubmit = e => {
+  e.preventDefault();
+  const d = current?.decision; if (!d) return;
+  const rec = {claim_id: d.claim_id, system_route: d.route, outcome: $("#outcome").value, note: $("#note").value, at: new Date().toLocaleString()};
+  $("#reviewLog").innerHTML = `Recorded: <b>${esc(rec.outcome)}</b> on ${esc(rec.at)}, kept with the system decision for the audit trail.`;
+  $("#note").value = "";
+};
+
+// own claim
+const files = {estimate: null, photos: [], voice: null};
+for (const [id, key, drop] of [["#fEstimate", "estimate", "#dEstimate"], ["#fPhotos", "photos", "#dPhotos"], ["#fVoice", "voice", "#dVoice"]]) {
+  const input = $(id), zone = $(drop);
+  const set = list => { files[key] = key === "photos" ? [...list] : list[0] || null; const n = key === "photos" ? files.photos.length : files[key] ? 1 : 0;
+    zone.classList.toggle("has", n > 0); zone.querySelector(".calc").textContent = n ? (key === "photos" ? `${n} photo(s)` : files[key].name) : zone.querySelector(".calc").textContent; };
+  input.onchange = () => set(input.files);
+  zone.ondragover = e => e.preventDefault();
+  zone.ondrop = e => { e.preventDefault(); set(e.dataTransfer.files); };
+}
+$("#cancelOwn").onclick = () => $("#drawer").hidden = true;
+const b64 = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(f); });
+$("#ownForm").onsubmit = async e => {
+  e.preventDefault(); $("#drawer").hidden = true;
+  document.querySelectorAll(".sc").forEach(b => b.setAttribute("aria-pressed", b.id === "ownBtn"));
+  const list = [...(files.estimate ? [[files.estimate, "estimate"]] : []), ...files.photos.map(f => [f, "photo"]), ...(files.voice ? [[files.voice, "voice"]] : [])];
+  $("#voicePane").hidden = !files.voice;
+  resetBench(files.voice ? "Speech models load on the first voice claim; this can take ~20 s." : "");
+  const payload = {form: {date: $("#fDate").value, type: $("#fType").value, amount: $("#fAmount").value, description: $("#fDesc").value, policy_id: $("#fPolicy").value},
+    files: await Promise.all(list.map(async ([f, kind]) => ({name: f.name, kind, data: await b64(f)})))};
+  const my = ++runId;
+  const data = await (await fetch("/api/own", {method: "POST", body: JSON.stringify(payload)})).json();
+  if (my === runId) await play(data, my);
+};
+
+let metricsLoaded = false;
+async function loadMetrics() {
+  if (metricsLoaded) return; metricsLoaded = true;
+  const m = await (await fetch("/api/metrics")).json();
+  const v2 = m.sets["Holdout v2 (blind)"], v1 = m.sets["Holdout v1 (blind)"];
+  const wrong = (v1?.wrong_automatic[0] || 0) + (v2?.wrong_automatic[0] || 0), blind = (v1?.decisions[1] || 0) + (v2?.decisions[1] || 0);
+  const correct = (v1?.decisions[0] || 0) + (v2?.decisions[0] || 0);
+  $("#kpis").innerHTML = [[`${correct}/${blind}`, "correct on 40 blind claims"], [`${wrong}`, "wrong automatic decisions"], ["0%", "decisions with an invalid citation"],
+    [m.detector ? m.detector.mAP50.toFixed(3) : "—", "detector mAP50 on VehiDE val"], ["€0", "per claim, runs on a laptop CPU"]]
+    .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#sets").innerHTML = `<tr><th>Set</th><th>Decisions</th><th>Wrong auto</th><th>Fraud TP/FP/FN</th><th>Citations</th></tr>` + Object.entries(m.sets).filter(([, s]) => s).map(([k, s]) =>
+    `<tr><td>${esc(k)}</td><td><b>${s.decisions.join("/")}</b></td><td>${s.wrong_automatic.join("/")}</td><td>${s.fraud.tp}/${s.fraud.fp}/${s.fraud.fn}</td><td>${s.citations.join("/")}</td></tr>`).join("");
+  if (m.audio) $("#audioT").innerHTML = `<tr><th>Language</th><th>Detected</th><th>WER</th><th>Latency</th></tr>` + Object.entries(m.audio).map(([k, a]) =>
+    `<tr><td>${esc(k[0].toUpperCase() + k.slice(1))}</td><td><b>${Math.round(a.language_id_accuracy * 100)}%</b></td><td>${a.wer.toFixed(2)}</td><td>${a.mean_latency_s.toFixed(1)} s</td></tr>`).join("");
+  if (m.detector) {
+    $("#detTitle").textContent = `Damage detector · mAP50 per class on ${m.detector.val_images.toLocaleString()} photos`;
+    const rows = Object.entries(m.detector.per_class_mAP50).sort((a, b) => b[1] - a[1]);
+    $("#det").innerHTML = rows.map(([k, v]) => `<div class="hbar"><span>${esc(k.replace("_", " "))}</span><div class="t"><i data-w="${v * 100}"></i></div><b>${v.toFixed(2)}</b></div>`).join("");
+    requestAnimationFrame(() => document.querySelectorAll(".hbar i").forEach(i => i.style.width = i.dataset.w / 0.85 + "%"));
+  }
+  $("#chkTitle").textContent = `Behaviour checks · ${m.checks.filter(c => c.passed).length}/${m.checks.length} pass`;
+  $("#chk").innerHTML = m.checks.map(c => `<span class="chk ${c.passed ? "" : "no"}">${esc(c.id.toLowerCase().replaceAll("_", " "))}</span>`).join("");
+  $("#weights").innerHTML = Object.entries(m.weights).map(([k, v]) => `<div class="hbar"><span>${esc(k.replaceAll("_", " "))}</span><div class="t"><i style="width:${v * 100}%;background:var(--bad)"></i></div><b>${v.toFixed(2)}</b></div>`).join("");
+  $("#fPolicy").innerHTML = m.policies.map(p => `<option value="${esc(p.policy_id)}">${esc(p.policy_id)} · ${esc(p.coverage.join(", "))} · deductible ${eur(p.deductible_eur)}</option>`).join("");
+}
+
+init().then(loadMetrics);
+}
+</script>
+</body>
+</html>

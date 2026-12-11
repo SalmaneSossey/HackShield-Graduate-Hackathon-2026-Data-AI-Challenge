@@ -24,3 +24,5 @@ training/vehide_yolo/output_v5/
 
 # Kaggle kernel metadata holds the personal Kaggle username
 training/*/kernel-metadata.json
+training/vehide_yolo/output_v6/
+data/demo-photos/
