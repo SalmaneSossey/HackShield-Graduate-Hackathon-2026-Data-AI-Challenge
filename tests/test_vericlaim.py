@@ -221,3 +221,26 @@ class WordingTests(unittest.TestCase):
         self.assertTrue(DAMAGE.search("portiere rayee et cabossee"))
         self.assertTrue(NO_DAMAGE.search("clean front view, no damage visible"))
         self.assertTrue(NO_DAMAGE.search("vehicule vu de face avec un pare-chocs intact"))
+
+
+class OutputTests(unittest.TestCase):
+    def test_letter_and_retrieval(self):
+        from vericlaim.outputs import build_outputs, faithful
+        store = ingest("CLM-SYN-001")
+        decision = decide(store)
+        out = build_outputs(decision, store)
+        letter = out["letter"]["text"]
+        for fact in ("CLM-SYN-001", "C-01", "C-05", "1 850 €", "300 €", "1 550 €"):
+            self.assertIn(fact, letter)
+        top = [row["clause_id"] for row in out["clause_retrieval"] if row["top_k"]]
+        self.assertTrue({"C-01", "C-05"} <= set(top))
+        self.assertTrue(faithful(letter, decision, letter))
+        self.assertFalse(faithful(letter.replace("1 550 €", "1 950 €"), decision, letter))
+        self.assertFalse(faithful(letter + " Vous recevrez aussi 200 €.", decision, letter))
+
+    def test_review_letter_lists_missing_evidence(self):
+        from vericlaim.outputs import draft_letter
+        store = ingest("CLM-SYN-002")
+        letter = draft_letter(decide(store), store)
+        self.assertIn("gestionnaire", letter)
+        self.assertIn("No repair document is listed", letter)

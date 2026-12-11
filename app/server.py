@@ -239,7 +239,13 @@ def run_claim(claim_id, token, root):
         policy = next((p for p in read_json(root / POLICIES) if p["policy_id"] == claim["policy_id"]), None)
     media = {item["evidence_id"]: _media_url(token, item["source_ref"])
              for item in store["evidences"] if item["source_type"] in ("image", "audio") and item.get("source_ref")}
-    return {"claim": claim, "policy": policy, "store": store, "decision": decision, "error": error, "timings": timings,
+    outputs = None
+    if decision:
+        from vericlaim.outputs import build_outputs
+        start = time.perf_counter()
+        outputs = build_outputs(decision, store)
+        timings["outputs_ms"] = round((time.perf_counter() - start) * 1000, 1)
+    return {"claim": claim, "policy": policy, "store": store, "decision": decision, "error": error, "timings": timings, "outputs": outputs,
             "media": media, "documents": _document_preview(token, root, store), "threshold": FRAUD_THRESHOLD}
 
 

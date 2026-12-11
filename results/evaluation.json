@@ -5,7 +5,7 @@
   "oracle": "synthetic-dataset/expected-results.json",
   "python_version": "3.14.4",
   "provenance": {
-    "base_git_commit": "4d179727250bb53b0c494f45d9203d71d91b2b22",
+    "base_git_commit": "c26225beb65a0afc67b96ce5a01c0b8db5bf1c0a",
     "working_tree_dirty": true
   },
   "passed": true,
@@ -124,12 +124,17 @@
       "false_negative_claims": []
     },
     "latency": {
-      "mean_wall_ms": 2.7406275,
-      "p95_wall_ms_nearest_rank": 3.224202,
-      "mean_process_cpu_ms": 2.7358339999999997,
+      "mean_wall_ms": 2.65735325,
+      "p95_wall_ms_nearest_rank": 3.310795,
+      "mean_process_cpu_ms": 2.6578275,
       "scope": "In-process ingestion, policy loading, decision and validation. Excludes process startup, perturbations and report writing."
     },
-    "estimated_api_cost_eur_per_claim": 0
+    "estimated_api_cost_eur_per_claim": 0,
+    "clause_retrieval_top3_recall": {
+      "numerator": 6,
+      "denominator": 6,
+      "rate": 1.0
+    }
   },
   "cases": [
     {
@@ -229,8 +234,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 3.224202,
-      "cpu_ms": 3.224391
+      "wall_ms": 3.310795,
+      "cpu_ms": 3.31049
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -314,8 +319,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.208104,
-      "cpu_ms": 2.208979
+      "wall_ms": 2.219462,
+      "cpu_ms": 2.220191
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -421,8 +426,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.850868,
-      "cpu_ms": 2.830073
+      "wall_ms": 2.733003,
+      "cpu_ms": 2.733713
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -508,8 +513,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.679336,
-      "cpu_ms": 2.679893
+      "wall_ms": 2.366153,
+      "cpu_ms": 2.366916
     }
   ],
   "perturbations": [
@@ -534,7 +539,7 @@
         "only_repair_amount_evidence_changed": true
       },
       "passed": true,
-      "elapsed_ms": 4.232
+      "elapsed_ms": 3.391
     },
     {
       "id": "FORM_KEY_ORDER",
@@ -593,7 +598,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 6.643
+      "elapsed_ms": 7.329
     },
     {
       "id": "MISSING_ESTIMATE",
@@ -618,7 +623,7 @@
         "document_status": "missing"
       },
       "passed": true,
-      "elapsed_ms": 2.341
+      "elapsed_ms": 3.134
     },
     {
       "id": "MATERIAL_CONTRADICTION",
@@ -651,7 +656,7 @@
         "values_explained": true
       },
       "passed": true,
-      "elapsed_ms": 5.56
+      "elapsed_ms": 6.758
     },
     {
       "id": "MISSING_CITATION",
@@ -666,7 +671,7 @@
         "unknown_id_reported": true
       },
       "passed": true,
-      "elapsed_ms": 5.216
+      "elapsed_ms": 5.346
     },
     {
       "id": "WRONG_CLAUSE",
@@ -683,7 +688,7 @@
         "collision_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 4.254
+      "elapsed_ms": 4.535
     },
     {
       "id": "ARBITER_STORE_ONLY",
@@ -698,7 +703,7 @@
         "eligible_amount_eur": 1550
       },
       "passed": true,
-      "elapsed_ms": 5.455
+      "elapsed_ms": 5.094
     },
     {
       "id": "SCHEMA_FAILURE",
@@ -711,7 +716,7 @@
         "field_reported": true
       },
       "passed": true,
-      "elapsed_ms": 1.385
+      "elapsed_ms": 1.422
     },
     {
       "id": "MALFORMED_ESTIMATE",
@@ -736,7 +741,7 @@
         "document_status": "malformed"
       },
       "passed": true,
-      "elapsed_ms": 2.699
+      "elapsed_ms": 3.343
     },
     {
       "id": "UNREADABLE_ESTIMATE",
@@ -761,7 +766,7 @@
         "document_status": "unreadable"
       },
       "passed": true,
-      "elapsed_ms": 2.494
+      "elapsed_ms": 2.53
     },
     {
       "id": "WRONG_CLAUSE_WORDING",
@@ -774,7 +779,7 @@
         "deductible_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 2.903
+      "elapsed_ms": 2.975
     },
     {
       "id": "CONTRADICTORY_INCIDENT_DESCRIPTION",
@@ -793,7 +798,7 @@
         "conflict_explained": true
       },
       "passed": true,
-      "elapsed_ms": 2.797
+      "elapsed_ms": 3.109
     },
     {
       "id": "UNSUPPORTED_POLICY_WORDING",
@@ -812,7 +817,7 @@
         "rejected_clause_reported": true
       },
       "passed": true,
-      "elapsed_ms": 5.777
+      "elapsed_ms": 7.344
     },
     {
       "id": "UNKNOWN_MECHANICAL_POLICY",
@@ -829,7 +834,7 @@
         "policy_id_cited": true
       },
       "passed": true,
-      "elapsed_ms": 2.525
+      "elapsed_ms": 3.09
     },
     {
       "id": "PDF_TEXT_ESTIMATE",
@@ -850,7 +855,7 @@
         "document_status": "ok"
       },
       "passed": true,
-      "elapsed_ms": 60.021
+      "elapsed_ms": 57.477
     },
     {
       "id": "SCANNED_PDF_ESTIMATE",
@@ -871,7 +876,7 @@
         "document_status": "ok"
       },
       "passed": true,
-      "elapsed_ms": 1841.121
+      "elapsed_ms": 1883.482
     },
     {
       "id": "PHOTO_NO_DAMAGE",
@@ -890,7 +895,7 @@
         "photo_cited": true
       },
       "passed": true,
-      "elapsed_ms": 3.853
+      "elapsed_ms": 4.065
     },
     {
       "id": "PHOTO_LOCATION_CONFLICT",
@@ -923,7 +928,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 3.675
+      "elapsed_ms": 3.934
     },
     {
       "id": "SINGLE_LOCATION_SIGNAL",
@@ -946,7 +951,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 3.239
+      "elapsed_ms": 3.343
     },
     {
       "id": "MISSING_PHOTO",
@@ -961,7 +966,7 @@
         "rule": "photo_evidence_review"
       },
       "passed": true,
-      "elapsed_ms": 3.285
+      "elapsed_ms": 3.463
     },
     {
       "id": "MODEL_UNAVAILABLE",
@@ -976,7 +981,7 @@
         "photo_status": "model_unavailable"
       },
       "passed": true,
-      "elapsed_ms": 873.448
+      "elapsed_ms": 958.129
     },
     {
       "id": "CORRUPT_PHOTO",
@@ -991,7 +996,7 @@
         "photo_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 105.747
+      "elapsed_ms": 110.14
     },
     {
       "id": "AUDIO_AGREES",
@@ -1006,7 +1011,7 @@
         "statement_cited": true
       },
       "passed": true,
-      "elapsed_ms": 12.397
+      "elapsed_ms": 10.696
     },
     {
       "id": "AUDIO_DENIES_COLLISION",
@@ -1027,7 +1032,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 5.245
+      "elapsed_ms": 4.299
     },
     {
       "id": "AUDIO_LOCATION_CONFLICT",
@@ -1044,7 +1049,7 @@
         ]
       },
       "passed": true,
-      "elapsed_ms": 3.963
+      "elapsed_ms": 3.917
     },
     {
       "id": "AUDIO_MISSING",
@@ -1059,7 +1064,7 @@
         "rule": "statement_evidence_review"
       },
       "passed": true,
-      "elapsed_ms": 3.177
+      "elapsed_ms": 5.038
     }
   ],
   "multimodal": {

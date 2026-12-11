@@ -157,6 +157,10 @@ End-to-end measurement on public test clips never used for tuning (`results/audi
 
 Darija WER is high partly because Darija has no standard spelling and several DVoice references are truncated (see the examples in the JSON); location and collision keywords survive better than exact words. Amazigh test clips are short phrases. Install with `pip install -e ".[audio]"` and ffmpeg; the four models (about 7 GB) download on first use. Reproduce: `python -m vericlaim.audio_eval MANIFEST.json --out results/audio-metrics.json`.
 
+## Draft letter, clause retrieval and optional LLM
+
+After the audited decision, `vericlaim/outputs.py` adds a **draft letter** to the policyholder (French, quoting the cited clauses, the amount and deductible, or the documents still needed) and a **BM25 clause retrieval** over the contract built from the claim's own facts. Retrieval ranks the clauses the rules cite in its top 3 for 6/6 required citations on the official cases, 31/34 on holdout v1 and 20/23 on holdout v2 (`clause_retrieval_top3_recall` in the evaluation reports). With `VERICLAIM_LLM=1`, a local Qwen2.5-1.5B-Instruct rewrites the letter; a faithfulness check rejects any rewrite that drops or adds an amount, date, clause or reference, and the template letter is kept. The LLM never decides.
+
 ## Sealed holdouts
 
 Two packs written before their first run, code frozen, run once ([details](results/holdout/SUMMARY.md)):

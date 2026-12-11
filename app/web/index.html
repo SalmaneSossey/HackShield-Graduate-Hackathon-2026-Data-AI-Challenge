@@ -133,6 +133,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fold summary::after{content:"+";float:right;color:var(--mute)}
 .fold[open] summary::after{content:"–"}
 .fold>div{padding:0 18px 16px}
+.letter{white-space:pre-wrap;background:#f4f2ee;color:#1d1b16;border-radius:8px;padding:16px 18px;font:14px/1.6 "Source Serif 4",Georgia,serif;max-width:720px}
+#retrieval .hbar{grid-template-columns:48px minmax(0,1fr) 48px}
+#retrieval .hbar b{font-size:12px;color:var(--clause);font-weight:500}
 #signals:not(:empty){margin-top:12px}
 .finding{padding:12px 0;border-top:1px solid var(--line)}
 .finding:first-of-type{border-top:0;padding-top:0}
@@ -237,7 +240,8 @@ h1{font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;text-tr
         </div>
       </div>
       <div class="card" style="margin-top:14px"><h4>Why</h4><div id="findings"></div></div>
-      <details class="card fold"><summary>Contract clauses cited <span id="clauseCount"></span></summary><div id="clauses"></div></details>
+      <details class="card fold" id="letterBox" open><summary>Draft letter to the policyholder <span id="letterWriter"></span></summary><div><div class="letter" id="letter"></div></div></details>
+      <details class="card fold"><summary>Contract clauses <span id="clauseCount"></span></summary><div><div id="retrieval"></div><div id="clauses"></div></div></details>
       <details class="card fold"><summary>EvidenceStore, the arbiter's only input <span id="evcount"></span></summary><div class="scroll"><table class="evtable" id="evtable"></table></div></details>
     </section>
     <aside class="side">
@@ -366,7 +370,7 @@ function resetBench(note) {
   $("#photoBody").innerHTML = `<div class="empty">Reading photos…</div>`;
   $("#docBody").innerHTML = `<div class="empty">Reading the estimate…</div>`;
   $("#voiceBody").innerHTML = `<div class="empty">Listening…</div>`;
-  for (const id of ["#photoFacts", "#docFacts", "#voiceFacts", "#checks", "#signals", "#clauses", "#findings"]) $(id).innerHTML = "";
+  for (const id of ["#photoFacts", "#docFacts", "#voiceFacts", "#checks", "#signals", "#clauses", "#findings", "#retrieval", "#letter"]) $(id).innerHTML = "";
   $("#findings").innerHTML = `<div class="empty">${esc(note || "")}</div>`;
   $("#evtable").innerHTML = ""; $("#stamp").className = "stamp"; $("#stamp").textContent = "…";
   $("#route").textContent = ""; $("#amount").textContent = "—"; $("#calc").textContent = "Eligible amount"; $("#risk").textContent = "—";
@@ -607,7 +611,15 @@ function showWhy(data, ev) {
   $("#findings").innerHTML = d.findings.map(f => `<div class="finding"><p>${esc(f.text)}</p>${f.citations.map(r => cite(r, ev)).join("")}</div>`).join("");
   $("#signals").innerHTML = d.fraud_signals.length ? d.fraud_signals.map(s => `<div class="signal"><span>${esc(s.signal.replaceAll("_", " "))}</span><b>+${s.weight.toFixed(2)}</b><div class="bar"><i style="width:${s.weight * 100}%"></i></div></div>`).join("")
     : "";
-  $("#clauseCount").textContent = `(${d.clause_ids.join(", ")})`;
+  $("#clauseCount").textContent = `· cited ${d.clause_ids.join(", ")}`;
+  const out = data.outputs || {};
+  if (out.letter) {
+    $("#letter").textContent = out.letter.text;
+    $("#letterWriter").textContent = out.letter.writer === "template" ? "· template" : `· written by ${out.letter.writer.split("/").pop()}, checked against the decision`;
+  }
+  const ret = out.clause_retrieval || [], top = Math.max(...ret.map(r => r.score), 1);
+  $("#retrieval").innerHTML = ret.length ? `<p class="calc" style="margin:0 0 8px">BM25 search over the contract with this claim's facts, next to the clauses the rules cite:</p>` +
+    ret.map(r => `<div class="hbar"><span class="mono">${esc(r.clause_id)}</span><div class="t"><i style="width:${r.score / top * 100}%;background:var(--clause)"></i></div><b>${d.clause_ids.includes(r.clause_id) ? "cited" : ""}</b></div>`).join("") : "";
   $("#clauses").innerHTML = Object.entries(d.sources).filter(([k]) => k.startsWith("C-")).map(([k, v]) => `<div class="clause" data-ev="${esc(k)}"><b>${esc(k)}</b>${esc(v.claim)}</div>`).join("");
   const cited = new Set(d.citations);
   $("#evtable").innerHTML = `<tr><th></th><th>Evidence</th><th>Says</th><th>Source</th><th>Conf.</th></tr>` + data.store.evidences.filter(e => e.source_type !== "contract").map(e =>
