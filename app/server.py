@@ -31,6 +31,7 @@ from vericlaim.synth import scanned_pdf  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 HOLDOUT_V2 = ROOT / "data" / "holdout-v2"
+DEMO = ROOT / "data" / "demo"
 # Real VehiDE photos are not redistributed; put a few .jpg files here to unlock the real-photo scenarios.
 PHOTO_DIRS = [Path(os.environ.get("VERICLAIM_DEMO_PHOTOS", ROOT / "data" / "demo-photos")),
               ROOT / "training" / "vehide_yolo" / "output_v5" / "samples"]
@@ -132,10 +133,14 @@ SCENARIOS = [
      "modalities": ["form", "text", "photo"], "claim": "CLM-SYN-003", "source": DATA_ROOT},
     {"id": "mechanical", "title": "Mechanical failure", "note": "Official case 4: excluded by clause C-02.",
      "modalities": ["form", "text"], "claim": "CLM-SYN-004", "source": DATA_ROOT},
-    {"id": "voice-ok", "title": "Voice statement agrees", "note": "French recording, language detected automatically.",
-     "modalities": ["form", "text", "photo", "voice"], "claim": "HV2-13", "source": HOLDOUT_V2},
-    {"id": "voice-deny", "title": "Voice denies the collision", "note": "The recording contradicts the form.",
-     "modalities": ["form", "text", "photo", "voice"], "claim": "HV2-14", "source": HOLDOUT_V2},
+    {"id": "voice-en", "title": "English voice, typed PDF", "note": "Spoken English statement and a garage estimate as a real PDF.",
+     "modalities": ["voice", "pdf", "photo", "form"], "claim": "DEMO-EN-01", "source": DEMO},
+    {"id": "voice-ary", "title": "Darija voice, scanned estimate", "note": "Darija statement, language detected; estimate read from a phone scan.",
+     "modalities": ["voice", "scan", "photo", "form"], "claim": "DEMO-ARY-01", "source": DEMO},
+    {"id": "voice-ary-deny", "title": "Darija voice denies the collision", "note": "The recording says there was no collision: sent to a person.",
+     "modalities": ["voice", "pdf", "photo", "form"], "claim": "DEMO-ARY-02", "source": DEMO},
+    {"id": "voice-fr", "title": "French voice, scanned estimate", "note": "French statement with the same scanned estimate.",
+     "modalities": ["voice", "scan", "photo", "form"], "claim": "DEMO-FR-01", "source": DEMO},
     {"id": "scan", "title": "Scanned estimate", "note": "Case 1 with an image-only PDF read by OCR.",
      "modalities": ["form", "scan", "photo"], "claim": "CLM-SYN-001", "source": DATA_ROOT, "mutate": _scanned},
     {"id": "location", "title": "Location conflict", "note": "The form says rear; estimate and photo say front left.",
