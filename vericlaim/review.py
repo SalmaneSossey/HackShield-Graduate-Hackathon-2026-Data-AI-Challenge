@@ -240,7 +240,7 @@ def build(out, data_root, claim_ids=None):
         f'<tr><td><a href="{escape(claim_id)}.html">{escape(claim_id)}</a></td>'
         + (f'<td><span class="badge {_tone(d)}">{escape(DECISION_LABEL.get(d["decision"], d["decision"]))}</span></td>'
            f'<td>{escape(ROUTE_LABEL.get(d["route"], d["route"]))}</td><td>{escape(d["fraud_risk"])}</td>'
-           f'<td>{"—" if d["eligible_amount_eur"] is None else f"€{d["eligible_amount_eur"]:,}"}</td>'
+           f'<td>{"—" if d["eligible_amount_eur"] is None else "€" + format(d["eligible_amount_eur"], ",")}</td>'
            f'<td>{escape(", ".join(d["clause_ids"]))}</td>' if d else
            '<td><span class="badge bad">rejected</span></td><td>Human review</td><td>—</td><td>—</td><td>—</td>')
         + "</tr>" for claim_id, d in results)
