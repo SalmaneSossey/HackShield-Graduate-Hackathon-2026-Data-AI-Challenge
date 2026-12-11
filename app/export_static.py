@@ -21,7 +21,7 @@ def main(out):
     (out / "api" / "run").mkdir(parents=True)
     html = (server.WEB / "index.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(html.replace("<head>", "<head>\n<script>window.VC_STATIC=true</script>", 1), encoding="utf-8")
-    scenarios = [s for s in server.SCENARIOS if not s.get("real")]      # real VehiDE photos are not redistributed
+    scenarios = server.available_scenarios()   # includes the VehiDE photo scenarios when photos are present (Apache 2.0)
     (out / "api" / "scenarios.json").write_text(json.dumps([{k: v for k, v in s.items() if k not in ("mutate", "source")}
                                                             for s in scenarios], ensure_ascii=False))
     (out / "api" / "metrics.json").write_text(json.dumps(server.metrics(), ensure_ascii=False))

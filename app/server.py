@@ -119,26 +119,22 @@ QUOTE = ["GARAGE DU CENTRE - DEVIS DE REPARATION", "Reference: DEV-2026-118", "Z
          "Total HT: 1 541,67 EUR", "Montant total TTC: 1 850,00 EUR", "Date du devis: 18/11/2026"]
 
 SCENARIOS = [
-    {"id": "real-glass", "title": "Real photo, scanned quote", "note": "VehiDE photo through the damage detector, quote read by OCR.",
+    {"id": "real-glass", "title": "Real photo, scanned quote", "note": "Real damage photo (VehiDE dataset, Apache 2.0) through our detector; quote read by OCR.",
      "modalities": ["photo", "scan", "form"], "claim": "CLM-PHOTO-001", "source": DATA_ROOT, "real": True,
      "mutate": _real(0, "Rear window smashed and rear panel dented in a car park.", [l.format(zone="lunette arriere et hayon") for l in QUOTE])},
-    {"id": "real-voice", "title": "Real photo, quote and voice", "note": "Photo, scanned quote and a spoken French statement together.",
+    {"id": "real-voice", "title": "Real photo, quote and French voice", "note": "Real photo (VehiDE, Apache 2.0), scanned quote and a spoken French statement.",
      "modalities": ["photo", "scan", "voice", "form"], "claim": "CLM-PHOTO-002", "source": HOLDOUT_V2, "real": True,
      "mutate": None},
     {"id": "clean", "title": "Clean collision", "note": "Official case 1: covered automatically, €1,550 after the deductible.",
      "modalities": ["form", "text", "photo"], "claim": "CLM-SYN-001", "source": DATA_ROOT},
     {"id": "missing", "title": "Missing estimate", "note": "Official case 2: no estimate, and the front photo shows no damage.",
      "modalities": ["form", "photo"], "claim": "CLM-SYN-002", "source": DATA_ROOT},
-    {"id": "fraud", "title": "Contradictions", "note": "Official case 3: amount and date contradict the estimate.",
+    {"id": "fraud", "title": "Contradictions, fraud review", "note": "Official case 3: amount and date contradict the estimate.",
      "modalities": ["form", "text", "photo"], "claim": "CLM-SYN-003", "source": DATA_ROOT},
     {"id": "mechanical", "title": "Mechanical failure", "note": "Official case 4: excluded by clause C-02.",
      "modalities": ["form", "text"], "claim": "CLM-SYN-004", "source": DATA_ROOT},
     {"id": "voice-en", "title": "English voice, typed PDF", "note": "Spoken English statement and a garage estimate as a real PDF.",
      "modalities": ["voice", "pdf", "photo", "form"], "claim": "DEMO-EN-01", "source": DEMO},
-    {"id": "voice-ary", "title": "Darija voice, scanned estimate", "note": "Darija statement, language detected; estimate read from a phone scan.",
-     "modalities": ["voice", "scan", "photo", "form"], "claim": "DEMO-ARY-01", "source": DEMO},
-    {"id": "voice-ary-deny", "title": "Darija voice denies the collision", "note": "The recording says there was no collision: sent to a person.",
-     "modalities": ["voice", "pdf", "photo", "form"], "claim": "DEMO-ARY-02", "source": DEMO},
     {"id": "voice-fr", "title": "French voice, scanned estimate", "note": "French statement with the same scanned estimate.",
      "modalities": ["voice", "scan", "photo", "form"], "claim": "DEMO-FR-01", "source": DEMO},
     {"id": "scan", "title": "Scanned estimate", "note": "Case 1 with an image-only PDF read by OCR.",
@@ -147,7 +143,7 @@ SCENARIOS = [
      "modalities": ["form", "text", "photo"], "claim": "CLM-SYN-001", "source": DATA_ROOT, "mutate": _rear},
     {"id": "no-estimate", "title": "Estimate removed", "note": "Degraded input: human review, not fraud.",
      "modalities": ["form", "photo"], "claim": "CLM-SYN-001", "source": DATA_ROOT, "mutate": _no_estimate},
-    {"id": "corrupt", "title": "Corrupt photo", "note": "Degraded input: undecodable photo, human review.",
+    {"id": "corrupt", "title": "Corrupt photo, human review", "note": "Degraded input: undecodable photo, human review.",
      "modalities": ["form", "text", "photo"], "claim": "CLM-SYN-001", "source": DATA_ROOT, "mutate": _corrupt},
 ]
 
@@ -168,9 +164,13 @@ def _real_voice(root):
 SCENARIOS[1]["mutate"] = _real_voice
 
 
+SHOWN = ["real-glass", "real-voice", "voice-en", "fraud", "corrupt"]   # the curated set shown in the demo
+
+
 def available_scenarios():
     has_photos = bool(_demo_photos())
-    return [s for s in SCENARIOS if has_photos or not s.get("real")]
+    by_id = {s["id"]: s for s in SCENARIOS}
+    return [by_id[i] for i in SHOWN if has_photos or not by_id[i].get("real")]
 
 
 # ----------------------------------------------------------------------------- pipeline

@@ -1,7 +1,6 @@
-"""Demo pack: realistic estimates (typed PDF and phone scan) and statements in English, Darija and French.
+"""Demo pack: realistic estimates (typed PDF and phone scan) and statements in English and French.
 
-The statements in files/*.wav were synthesised with Piper voices (en_US-lessac, ar_JO-kareem reading
-Darija text, fr_FR-siwis); the Darija accent is therefore approximate. Run from the repository root.
+The statements in files/*.wav were synthesised with Piper voices (en_US-lessac, fr_FR-siwis). Run from the repository root.
 """
 import json
 from pathlib import Path
@@ -34,8 +33,6 @@ def main():
 
     claims = [
         claim("DEMO-EN-01", "2026-11-17", "Rear-end collision in a car park.", 1842, ["rear-smashed.svg", "estimate-typed.pdf", "en-rear.wav"]),
-        claim("DEMO-ARY-01", "2026-11-17", "Choc arrière sur un parking.", 1842, ["rear-smashed.svg", "estimate-scan.pdf", "ary-rear.wav"]),
-        claim("DEMO-ARY-02", "2026-09-20", "Front collision with a wall.", 1400, ["front-dent.svg", "estimate-front.pdf", "ary-deny.wav"]),
         claim("DEMO-FR-01", "2026-11-17", "Collision arrière à un feu rouge.", 1842, ["rear-smashed.svg", "estimate-scan.pdf", "fr-rear.wav"]),
     ]
     PACK.mkdir(exist_ok=True)
