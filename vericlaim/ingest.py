@@ -6,6 +6,7 @@ from pathlib import Path
 from .evidence import DATA_ROOT, VeriClaimError, evidence, read_json, valid_amount, valid_date, validate_store
 from .documents import DocumentError, extract_fields, read_lines
 from .policy import index_contract
+from .audio import AUDIO_SUFFIXES, read_statements
 from .vision import IMAGE_SUFFIXES, read_photos
 from .zones import zones_in
 
@@ -162,12 +163,14 @@ def _attachments(form, form_ref):
     attachments = form.get("attachments", [])
     if not isinstance(attachments, list):
         raise VeriClaimError(f"{manifest_ref} must be an array")
-    documents, photos, invalid = [], [], []
+    documents, photos, invalid, statements = [], [], [], []
     for index, attachment in enumerate(attachments):
         attachment_ref = f"{manifest_ref}/{index}"
+        language = None
         if isinstance(attachment, dict):
             path = attachment.get("path")
             kind = attachment.get("type")
+            language = attachment.get("language")
             attachment_ref += "/path"
         else:
             path, kind = attachment, None
@@ -179,6 +182,9 @@ def _attachments(form, form_ref):
             documents.append((path, attachment_ref))
         elif kind in ("image", "photo") or (kind is None and suffix in IMAGE_SUFFIXES):
             photos.append((path, attachment_ref))
+        elif kind in ("audio", "statement") or (kind is None and suffix in AUDIO_SUFFIXES):
+            statements.append((path, attachment_ref, language))
+    _attachments.statements = statements
     return manifest_ref, documents, photos, invalid
 
 
@@ -217,6 +223,17 @@ def _photo_evidence(data_root, form, form_ref, form_path):
     return read_photos(resolved)
 
 
+def _audio_evidence(data_root, form, form_ref, form_path):
+    _attachments(form, form_ref)
+    resolved = []
+    for path, attachment_ref, language in _attachments.statements:
+        target = _resolve(data_root, form_path, path)
+        if target is None:
+            raise VeriClaimError(f"{attachment_ref}: attachment must resolve inside the fixture data root")
+        resolved.append((target, target.relative_to(data_root).as_posix(), language))
+    return read_statements(resolved)
+
+
 def ingest(claim_id, data_root=DATA_ROOT):
     data_root = Path(data_root).resolve()
     form, form_ref, form_path, standalone = _load_claim(data_root, claim_id)
@@ -224,6 +241,7 @@ def ingest(claim_id, data_root=DATA_ROOT):
         *_form_evidence(form, form_ref, standalone),
         *_repair_evidence(data_root, form, form_ref, form_path),
         *_photo_evidence(data_root, form, form_ref, form_path),
+        *_audio_evidence(data_root, form, form_ref, form_path),
         *_policy_evidence(data_root, form, form_ref, standalone),
         *index_contract(data_root),
     ]

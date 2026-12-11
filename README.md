@@ -96,6 +96,31 @@ The four public development cases returned 4/4 correct coverage decisions and 4/
 
 Use the saved report for per-case wall and CPU timings, mean and nearest-rank p95 latency, and the fixture and test details. Latency measures in-process ingestion, policy loading, decision and validation. The estimated API cost is €0 per claim. [Evaluation JSON](results/evaluation.json) · [Generated decision](results/example-decision.json)
 
+## Recorded statements (audio): Darija, Amazigh, French, English
+
+A recorded statement attached to a claim (`.wav`, `.mp3`, `.m4a`, `.ogg`, ...) becomes one `ev-audio-*` record. The language is **never given**: it is detected, and the detected language picks the transcription model.
+
+| Step | Model |
+| --- | --- |
+| Language ID | `facebook/mms-lid-256` (French, English, Arabic/Hassaniya → Darija, Tachelhit, Central Atlas, Tarifit, Kabyle) |
+| Darija vs Amazigh | MMS-LID alone confuses them, so both are transcribed and a router combines the LID log-odds with the two models' confidence (fitted on 75 tuning clips disjoint from the test clips, leave-one-out 88%) |
+| French, English | `openai/whisper-small` |
+| Darija | `boumehdi/wav2vec2-large-xlsr-moroccan-darija` |
+| Amazigh | `facebook/mms-1b-all` with the Tachelhit (`shi`) or Kabyle (`kab`) adapter; Central Atlas and Tarifit have no adapter and use Tachelhit, marked as approximate |
+
+A multilingual lexicon (French, English, Darija in Arabic and Latin script, Amazigh in Latin script) extracts the damage location, a collision mentioned or denied, theft, mechanical failure and a date. The arbiter compares them with the form: a statement that denies the collision, places the damage elsewhere or gives another date is a cited fraud signal (0.35 each, C-04). A missing, silent, undecodable or unidentifiable recording goes to human review.
+
+End-to-end measurement on public test clips never used for tuning (`results/audio-metrics.json`, CPU):
+
+| Language | Clips | Language ID | WER | CER | Mean latency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Darija | 25 | 88% | 1.12 | 0.65 | 5.6 s |
+| Amazigh | 25 | 96% | 0.73 | 0.27 | 2.2 s |
+| French | 25 | 100% | 0.17 | 0.07 | 12.9 s |
+| English | 25 | 100% | 0.03 | 0.01 | 7.4 s |
+
+Darija WER is high partly because Darija has no standard spelling and several DVoice references are truncated (see the examples in the JSON); location and collision keywords survive better than exact words. Amazigh test clips are short phrases. Install with `pip install -e ".[audio]"` and ffmpeg; the four models (about 7 GB) download on first use. Reproduce: `python -m vericlaim.audio_eval MANIFEST.json --out results/audio-metrics.json`.
+
 ## Sealed holdout (24 claims)
 
 New claims, policies, estimates (French and English, text, PDF, scanned PDF) and photos, labelled from the contract before the first run, with the rules frozen at `e9e18f2` and run once: **21/24 correct decisions and routes, 0/8 wrong automatic decisions**, fraud route 4/4 with no false positive, 153/153 citations resolved. All three errors over-route to human review (two photo annotations used words the illustration reader lacks, one French mechanical-failure wording). Details and limits: [results/holdout/SUMMARY.md](results/holdout/SUMMARY.md).
@@ -108,7 +133,7 @@ python -m vericlaim evaluate --data-root data/holdout --out results/holdout --ho
 ## Scope and references
 
 - Development used four visible cases and their perturbations; the sealed holdout above was written by the same team, so it tests new wording and formats, not real claims. Confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
-- The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept. Audio is out of scope.
+- The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept.
 - The detector gives damage type and position in the photo, not the side of the car, so location checks use the photo only when its zone is known. It was trained on VehiDE (Vietnamese street photos, Apache 2.0) and is not measured on real AXA claims.
 - The standalone `CLM-DEMO-001` form extracts both estimates and goes to human review because its embedded policy summary omits the effective dates.
 - The citation audit checks the rule and source conventions of this supplied policy. It requires human review when the supporting wording changes incompatibly. The fixture inputs are synthetic. [Synthetic pack](data/synthetic-dataset/README.md) · [Data guidance](DATASETS.md)

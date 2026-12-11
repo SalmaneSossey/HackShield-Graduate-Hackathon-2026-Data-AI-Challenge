@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 th{color:var(--muted);font-weight:600}td:first-child code{word-break:normal;white-space:nowrap}td code{font-size:12px;word-break:break-all}tr:target{background:var(--chip)}
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 figure{margin:0}figure svg{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
-figcaption{font-size:13px;margin-top:6px}.clause{margin:10px 0}.clause b{font-family:ui-monospace,monospace}
+figcaption{font-size:13px;margin-top:6px}audio{width:100%;margin:8px 0}blockquote{margin:6px 0;padding:8px 12px;background:var(--chip);border-radius:6px}.clause{margin:10px 0}.clause b{font-family:ui-monospace,monospace}
 .table-wrap{overflow-x:auto}form{display:grid;gap:10px;max-width:520px}select,textarea,button{font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer}
 """
@@ -110,6 +110,30 @@ def _photo(data_root, item):
             f'</figcaption></figure>')
 
 
+AUDIO_MIME = {".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".oga": "audio/ogg",
+              ".opus": "audio/ogg", ".flac": "audio/flac", ".webm": "audio/webm", ".aac": "audio/aac"}
+
+
+def _statement(data_root, item):
+    attributes = item.get("attributes", {})
+    path = data_root / item.get("source_ref", "").split("#")[0]
+    status = attributes.get("status")
+    player = ""
+    mime = AUDIO_MIME.get(path.suffix.lower())
+    if mime and path.is_file() and path.stat().st_size < 8_000_000:
+        player = f'<audio controls preload="none" src="data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"></audio>'
+    tone = "ok" if status == "ok" else "warn"
+    meta = ""
+    if status == "ok":
+        meta = (f'<div class="muted">Language: {escape(attributes.get("language_label", ""))} '
+                f'({attributes.get("language_confidence", 0):.2f}, {escape(attributes.get("language_method", ""))}) · '
+                f'ASR: {escape(attributes.get("asr_model", ""))} · zones: {escape(", ".join(attributes.get("zones", [])) or "none")}</div>'
+                f'<blockquote dir="auto">{escape(attributes.get("transcript", ""))}</blockquote>')
+    return (f'<div class="finding" id="audio-{escape(item["evidence_id"])}"><span class="badge {tone}">{escape(str(status))}</span> '
+            f'<a class="chip" href="#{escape(item["evidence_id"])}">{escape(item["evidence_id"])}</a>'
+            f'<div>{player}</div>{meta}</div>')
+
+
 def _evidence_rows(store, cited):
     rows = []
     for item in store["evidences"]:
@@ -146,6 +170,9 @@ def render(store, decision, data_root):
     photos = [item for item in store["evidences"] if item["source_type"] == "image"]
     photos_html = ('<div class="photos">' + "".join(_photo(data_root, item) for item in photos) + "</div>"
                    if photos else '<p class="muted">No photo attached.</p>')
+    statements = [item for item in store["evidences"] if item["source_type"] == "audio"]
+    statements_html = ('<section class="card"><h2>Recorded statements</h2>' + "".join(_statement(data_root, item) for item in statements)
+                       + "</section>") if statements else ""
     clauses = "".join(
         f'<div class="clause" id="clause-{escape(ref)}"><b>{escape(ref)}</b> · {escape(source["attributes"].get("title", ""))}'
         f'<div>{escape(source["claim"])}</div><code class="muted">{escape(source["source_ref"])}</code></div>'
@@ -177,6 +204,7 @@ def render(store, decision, data_root):
 <section class="card"><h2>Findings</h2>{findings}</section>
 <section class="card"><h2>Fraud signals</h2>{signals_html}</section>
 <section class="card"><h2>Photos</h2>{photos_html}</section>
+{statements_html}
 <section class="card"><h2>Evidence store</h2><p class="muted">★ cited by the decision. The arbiter saw only these records, never the raw files.</p>
 <div class="table-wrap"><table><tr><th>ID</th><th>Source</th><th>Claim</th><th>Reference</th><th>Conf.</th><th>Status</th></tr>
 {_evidence_rows(store, cited)}</table></div></section>

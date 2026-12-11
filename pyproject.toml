@@ -13,6 +13,8 @@ dependencies = ["jsonschema==4.25.1", "pypdf>=5", "pillow>=10.1"]
 # Without them, photos and scans get an explicit "model_unavailable"/"ocr_unavailable"
 # status and the claim goes to human review.
 multimodal = ["ultralytics>=8.3", "pypdfium2>=4", "rapidocr>=3"]
+# Recorded statements: MMS language ID, Whisper (fr/en), wav2vec2 Darija, MMS Amazigh. Needs ffmpeg.
+audio = ["torch>=2.2", "transformers>=4.44", "safetensors"]
 
 [tool.setuptools]
 packages = ["vericlaim"]

@@ -31,6 +31,9 @@ SIGNAL_WEIGHTS = {
     "photo_location_mismatch": 0.35,
     "estimate_location_mismatch": 0.35,
     "photo_estimate_location_mismatch": 0.35,
+    "statement_denies_collision": 0.35,
+    "statement_location_mismatch": 0.35,
+    "statement_date_mismatch": 0.35,
 }
 MEDIUM_RISK = 0.30
 MATERIAL_AMOUNT_EUR = 500
@@ -176,6 +179,62 @@ def _location_findings(facts):
     return findings
 
 
+def _statements(facts):
+    """Validated recorded statements: (evidence_id, status, attributes)."""
+    statements = []
+    for evidence_id, item in facts.items():
+        if not evidence_id.startswith("ev-audio-"):
+            continue
+        if item["source_type"] != "audio" or not item.get("source_ref"):
+            raise EvidenceError(f"Missing or incompatible source for {evidence_id}")
+        attributes = item.get("attributes", {})
+        if attributes.get("status") == "ok" and (not valid_zones(attributes.get("zones", []))
+                                                 or type(attributes.get("denies_collision")) is not bool):
+            raise EvidenceError(f"Invalid statement attributes in {evidence_id}")
+        statements.append((evidence_id, attributes.get("status"), attributes))
+    return statements
+
+
+def _statement_findings(facts):
+    """Compare each transcribed statement with the form: collision, location and date."""
+    findings = []
+    form_zones = _zones(facts, FORM_DESCRIPTION)
+    form_date = facts.get(FORM_DATE, {}).get("attributes", {}).get("incident_date")
+    for evidence_id, status, attributes in _statements(facts):
+        if status != "ok":
+            continue
+        language = attributes.get("language_label", "the recorded language")
+        if attributes["denies_collision"]:
+            findings.append(_finding(
+                "statement_denies_collision",
+                f"The form declares a collision, but the recorded statement ({language}) denies any collision.",
+                FORM_TYPE, evidence_id, "C-01", "C-04"))
+        zones = attributes.get("zones", [])
+        if form_zones and zones and not compatible(form_zones, zones):
+            findings.append(_finding(
+                "statement_location_mismatch",
+                f"The form places the damage at {', '.join(form_zones)}, but the recorded statement ({language}) "
+                f"places it at {', '.join(zones)}.",
+                FORM_DESCRIPTION, evidence_id, "C-01", "C-04"))
+        spoken = attributes.get("statement_date")
+        if form_date and spoken and spoken != form_date:
+            findings.append(_finding(
+                "statement_date_mismatch",
+                f"The form dates the incident {form_date}, but the recorded statement says {spoken}.",
+                FORM_DATE, evidence_id, "C-04"))
+    return findings
+
+
+def _statement_review(facts):
+    unusable = [evidence_id for evidence_id, status, _ in _statements(facts) if status != "ok"]
+    if not unusable:
+        return []
+    details = " ".join(facts[evidence_id]["claim"] for evidence_id in unusable)
+    return [_finding("statement_evidence_review",
+                     f"A recorded statement could not be used, so a reviewer must listen to it. {details}",
+                     *unusable, "C-03")]
+
+
 def _signals(findings):
     return [{"signal": finding["rule"], "weight": SIGNAL_WEIGHTS[finding["rule"]], "citations": finding["citations"]}
             for finding in findings if finding["rule"] in SIGNAL_WEIGHTS]
@@ -254,7 +313,7 @@ def _derive(facts):
         ), *_photo_findings(facts)], None
 
     contradictions = [*_fraud_findings(form_amount, repair_amount, incident_date, repair_date),
-                      *_location_findings(facts)]
+                      *_location_findings(facts), *_statement_findings(facts)]
     signals = _signals(contradictions)
     score = sum(signal["weight"] for signal in signals)
     if score >= FRAUD_THRESHOLD:
@@ -265,7 +324,7 @@ def _derive(facts):
         )
         return "undetermined", "fraud_review", None, [context, *contradictions], signals
 
-    photo_findings = _photo_findings(facts)
+    photo_findings = [*_photo_findings(facts), *_statement_review(facts)]
     if photo_findings or signals:
         context = []
         if signals:
@@ -303,12 +362,15 @@ def _derive(facts):
     photo_text = (f" {len(confirming)} photo(s) show damage consistent with the declaration."
                   if confirming else " No photo was supplied; the repair document is the damage evidence.")
     location = [REPAIR_ZONE] if REPAIR_ZONE in facts and _zones(facts, REPAIR_ZONE) else []
+    statements = [evidence_id for evidence_id, status, _ in _statements(facts) if status == "ok"]
+    if statements:
+        photo_text += f" {len(statements)} recorded statement(s) agree with the declaration."
     coverage_finding = _finding(
         "covered_collision",
         f"The declared collision on {incident_date} falls within the {start} to {end} collision guarantee. "
         f"The form and repair evidence pass the amount, chronology and location checks.{photo_text}",
         FORM_TYPE, FORM_DESCRIPTION, FORM_DATE, POLICY_ID, COVERAGE, START, END, FORM_AMOUNT,
-        REPAIR_AMOUNT, REPAIR_DATE, *location, *confirming, "C-01",
+        REPAIR_AMOUNT, REPAIR_DATE, *location, *confirming, *statements, "C-01",
     )
     deductible_finding = _finding(
         "apply_deductible",

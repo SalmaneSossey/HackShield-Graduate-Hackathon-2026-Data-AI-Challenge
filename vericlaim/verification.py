@@ -387,6 +387,48 @@ def _corrupt_photo(root):
     }
 
 
+def _with_statement(root, transcript, language="ara", description=None):
+    """Decide CLM-SYN-001 with a transcribed statement added to its EvidenceStore."""
+    from .audio import LANGUAGES, extract_facts
+    from .evidence import evidence
+
+    if description:
+        _set_attachments(root, [LEFT_PHOTO, "../sample-claim/repair-estimate.txt"], description)
+    store = _store(root)
+    facts = extract_facts(transcript)
+    store["evidences"].append(evidence(
+        "ev-audio-statement", "audio", "sample-claim/statement.ogg", f"Statement: “{transcript}”", confidence=0.9,
+        status="ok", language=language, language_label=LANGUAGES[language][0], transcript=transcript, **facts))
+    return decide(store)
+
+
+def _audio_agrees(root):
+    decision = _with_statement(root, "واحد الطوموبيل ضربني من الجنب ليسر فالباركينغ")
+    return {"decision": "covered", "route": "automatic", "statement_cited": True}, {
+        **_summary(decision, "decision", "route"), "statement_cited": "ev-audio-statement" in decision["citations"]}
+
+
+def _audio_denies_collision(root):
+    decision = _with_statement(root, "Il n'y a eu aucune collision, c'est le moteur qui est tombé en panne.", "fra")
+    return {"decision": "undetermined", "route": "human_review", "fraud_risk": "medium",
+            "signals": ["statement_denies_collision"]}, {
+        **_summary(decision, "decision", "route", "fraud_risk"),
+        "signals": [item["signal"] for item in decision["fraud_signals"]]}
+
+
+def _audio_location_conflict(root):
+    decision = _with_statement(root, "ikkat yi tomobil zg dffir.", "shi", "Impact on the front left door.")
+    return {"route": "human_review", "signals": ["statement_location_mismatch"]}, {
+        "route": decision["route"], "signals": [item["signal"] for item in decision["fraud_signals"]]}
+
+
+def _audio_missing(root):
+    _set_attachments(root, [LEFT_PHOTO, "../sample-claim/repair-estimate.txt", "../sample-claim/statement.ogg"])
+    decision = decide(_store(root))
+    return {"decision": "undetermined", "route": "human_review", "rule": "statement_evidence_review"}, {
+        **_summary(decision, "decision", "route"), "rule": decision["findings"][-1]["rule"]}
+
+
 CHECKS = {
     "ESTIMATE_SOURCE": _estimate_source,
     "FORM_KEY_ORDER": _form_key_order,
@@ -410,6 +452,10 @@ CHECKS = {
     "MISSING_PHOTO": _missing_photo,
     "MODEL_UNAVAILABLE": _model_unavailable,
     "CORRUPT_PHOTO": _corrupt_photo,
+    "AUDIO_AGREES": _audio_agrees,
+    "AUDIO_DENIES_COLLISION": _audio_denies_collision,
+    "AUDIO_LOCATION_CONFLICT": _audio_location_conflict,
+    "AUDIO_MISSING": _audio_missing,
 }
 
 
