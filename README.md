@@ -1,6 +1,6 @@
 # VeriClaim · Team Argonath
 
-VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It reads a synthetic auto claim form and a repair estimate independently, records the sources in a validated EvidenceStore, and returns a coverage decision, fraud-risk assessment, and review route. The same rules apply to every claim ID.
+VeriClaim is a local prototype for the AXA HackShield Data & AI challenge. It reads a claim form, a repair estimate (text, PDF or scan) and damage photos independently, records the sources in a validated EvidenceStore, and returns a coverage decision, fraud-risk assessment, and review route. The same rules apply to every claim ID.
 
 ## Run in a WSL checkout
 
@@ -12,6 +12,7 @@ Use Python 3.10. The commands below were tested with Python 3.10.12. In a new ch
 .venv/bin/python -m vericlaim ingest --claim-id CLM-SYN-001
 .venv/bin/python -m vericlaim run --claim-id CLM-SYN-001
 .venv/bin/python -m vericlaim evaluate --out results
+.venv/bin/python -m vericlaim review --out review   # reviewer screen: open review/index.html
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
@@ -22,14 +23,37 @@ Use `ingest` to inspect the EvidenceStore and `run` to see the audited decision.
 | Step | What happens |
 | --- | --- |
 | Ingest | The synthetic pack joins JSON claim forms to `policies.json` by policy ID. `CLM-DEMO-001` uses its embedded policy and typed attachment list. Both resolve attachments relative to the form file within the fixture data root. |
-| Extract | The form supplies the incident type, date, description and declared amount. The repair parser reads amount and date from the text document. Missing, unreadable, malformed, ambiguous and unsupported repair documents carry explicit statuses. |
+| Extract | The form supplies the incident type, date, description and declared amount. The repair reader takes text files, PDF text layers and, for scanned pages or photographed quotes, OCR; it reads the tax-inclusive amount, the date and the damaged area with a page and line reference. Each photo becomes one `ev-image-*` record from the VehiDE damage detector (classes, confidences, pixel boxes). Missing, unreadable, malformed, ambiguous and unanalysable inputs carry explicit statuses. |
 | Index policy | The EvidenceStore contains policy facts and the five clauses from the supplied Markdown contract. Each clause has an evidence ID, clause ID, source line range and original wording. The decision rules select the applicable clauses from this index. |
 | Decide | The arbiter receives the validated EvidenceStore. It checks for a conflict between the incident type and description, then checks evidence sufficiency, policy dates and coverage, and amount and chronology contradictions. An automatic mechanical exclusion requires an identified policy in force and evidence of mechanical failure without a collision. On covered claims it subtracts the policy deductible from the repair estimate, with a floor of €0. |
 | Audit | Each finding has a short explanation and citations. A decision includes resolved source records. The audit checks IDs, checks findings against the rules and structured facts, and matches each cited clause against the complete supported wording, allowing changes in case, whitespace, and simple inline formatting. An invalid citation raises `citation_invalid` for human review. |
 
 For example, `ev-form-estimate-amount` in claim 001 points to `data/synthetic-dataset/claims.json` at `/0/estimated_amount_eur`, while `ev-pdf-estimate-amount` points to `data/sample-claim/repair-estimate.txt` at line 5. In JSON output, paths are relative to the data root. `pdf` is the supplied schema's document source type and the fixture is UTF-8 text. The `ingest` stage reports extraction completeness through `consistency` and initializes the schema's `fraud` fields. The arbiter computes the decision's risk and contradictions from the stored facts.
 
-For collision claims with complete evidence, an amount difference of at least €500 and at least 25% of the document amount adds 0.70 to the risk score. A repair estimate dated before the incident adds 0.70. The score is capped at 1.0 and the fraud-review threshold is 0.70. Cases with insufficient evidence have `fraud_risk: "unknown"` and `fraud_score: null`. The score is a rule-based triage signal. `confidence` is a prototype indicator of automatic determination (1.0) or abstention (0.0).
+For collision claims with complete evidence, an amount difference of at least €500 and at least 25% of the document amount adds 0.70 to the risk score. A repair estimate dated before the incident adds 0.70. A damage location that differs between the form, the repair estimate and the photos adds 0.35 per pair (keyword zones are coarse, so two independent mismatches are needed). The score is capped at 1.0 and the fraud-review threshold is 0.70; a score from 0.30 to 0.70 is `medium` and goes to human review. Cases with insufficient evidence have `fraud_risk: "unknown"` and `fraud_score: null`. The score is a rule-based triage signal. `confidence` is a prototype indicator of automatic determination (1.0) or abstention (0.0).
+
+## Multimodal evidence
+
+| Input | Reader | Evidence | When it fails |
+| --- | --- | --- | --- |
+| Claim form (JSON) | direct field mapping | `ev-form-*`, description zones | `missing` / `malformed` |
+| Repair estimate `.txt` | labelled lines | `ev-pdf-estimate-*` with `#L<n>` | `missing` / `unreadable` / `malformed` |
+| Repair estimate `.pdf` | pypdf text layer; a page with under 20 characters is rendered (pypdfium2) and OCR'd (RapidOCR) | same, with `#p<page>-L<n>` and `extraction` | `ocr_unavailable` / `unreadable` |
+| Photo `.jpg/.png` | YOLOv8s trained on VehiDE (`training/vehide_yolo`, weights in `models/`) | `ev-image-*`: classes, confidences, boxes | `missing` / `unreadable` / `model_unavailable` |
+| Illustration `.svg` (fixtures) | its own `<title>/<desc>` annotation, not the detector | `ev-image-*` with damage zones | `unreadable` |
+
+Cross-checks, all computed by the arbiter from the EvidenceStore alone:
+
+- **Photo vs declaration.** No photo shows damage → `photo_damage_unconfirmed`, human review (C-01, C-03). An absence is weak evidence (detector recall 0.47), so it never denies a claim.
+- **Location.** Form description, estimate area and photo damage zones (front/rear/left/right/side, French or English) must be compatible; each mismatch is a cited fraud signal (C-01, C-04).
+- **Amount and chronology.** Form vs estimate amount, estimate date vs incident date (unchanged).
+- **Unavailable input.** Any non-`ok` photo or document status routes to human review; nothing is decided on a missing model or failed OCR.
+
+Damage detector on the official VehiDE validation split (2,324 photos, never used for training): mAP50 0.466, precision 0.55, recall 0.47. Reliable classes: broken glass 0.78, missing part 0.64, broken light 0.52; weak: dent 0.25, scratch 0.29, crack 0.29. Details in [results/vehide-detector-metrics.json](results/vehide-detector-metrics.json). CPU inference is about 0.5 s per photo after a 1 s model load; OCR about 1 s per page.
+
+Install the optional readers with `pip install -e ".[multimodal]"` (pinned versions in [requirements-multimodal.txt](requirements-multimodal.txt)). Without them the pipeline still runs and every check passes: photos and scans get `model_unavailable` / `ocr_unavailable` and go to review.
+
+`vericlaim review --out review` writes one page per claim and an index: decision, findings with clickable citations, fraud signals against the threshold, photos with detector boxes, every evidence record with its source reference, and the cited clause wording. Claims routed to review carry a form that saves the reviewer's outcome and note as JSON.
 
 ## Short demo
 
@@ -64,18 +88,19 @@ The first output is `covered / automatic` with `C-01` and `C-05`. Follow the €
 | Claim | Decision | Route | Risk | Clauses |
 | --- | --- | --- | --- | --- |
 | `CLM-SYN-001` | Covered, €1,550 eligible | Automatic | Low, 0.00 | `C-01`, `C-05` |
-| `CLM-SYN-002` | Undetermined | Human review | Unknown | `C-03` |
+| `CLM-SYN-002` | Undetermined (front photo shows no damage) | Human review | Unknown | `C-03`, `C-01` |
 | `CLM-SYN-003` | Undetermined | Fraud review | High, 1.00 | `C-01`, `C-04` |
 | `CLM-SYN-004` | Excluded | Automatic | Low, 0.00 | `C-02` |
 
-The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 30/30 citations and supported 7/7 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 18 unit tests passed. The evaluation report records expected and observed outcomes for all 14 behavior checks, including the eight local-plan checks and three pre-push regressions.
+The four public development cases returned 4/4 correct coverage decisions and 4/4 correct routes. Two were automatic with 0/2 errors, one went to human review, and one went to fraud review. The audit resolved 35/35 citations and supported 8/8 findings, with 24/24 extracted-field checks matching the fixture labels. The fraud-review route recorded 1 true positive, 3 true negatives, and zero false positives or negatives against the routing labels. All 31 tests passed. The evaluation report records expected and observed outcomes for all 22 behavior checks, including 8 multimodal ones: text PDF, scanned PDF via OCR, photo without damage, location conflict, single medium signal, missing photo, unavailable model and corrupt photo.
 
 Use the saved report for per-case wall and CPU timings, mean and nearest-rank p95 latency, and the fixture and test details. Latency measures in-process ingestion, policy loading, decision and validation. The estimated API cost is €0 per claim. [Evaluation JSON](results/evaluation.json) · [Generated decision](results/example-decision.json)
 
 ## Scope and references
 
 - The evaluation uses four visible development cases and their perturbations. Independent holdout accuracy and confirmed-fraud metrics are unavailable. The fraud labels measure review routing.
-- The parser covers the supplied text layout, ISO dates, and whole-euro amounts. Image analysis, OCR, audio, and external models are outside this baseline. The amount and date checks do not verify physical damage.
+- The repair reader relies on labelled lines (`Montant total TTC`, `Total TTC`, `Date du devis`, `Zone`, ...); an unlabelled layout is reported as missing, not guessed. Cents are rounded to whole euros and the exact text is kept. Audio is out of scope.
+- The detector gives damage type and position in the photo, not the side of the car, so location checks use the photo only when its zone is known. It was trained on VehiDE (Vietnamese street photos, Apache 2.0) and is not measured on real AXA claims.
 - The standalone `CLM-DEMO-001` form extracts both estimates and goes to human review because its embedded policy summary omits the effective dates.
 - The citation audit checks the rule and source conventions of this supplied policy. It requires human review when the supporting wording changes incompatibly. The fixture inputs are synthetic. [Synthetic pack](data/synthetic-dataset/README.md) · [Data guidance](DATASETS.md)
 - Challenge documentation. [Brief](BRIEF.md) · [Architecture](ARCHITECTURE.md) · [EvidenceStore schema](contracts/evidence-store.schema.json) · [Evaluation](EVALUATION.md) · [Evaluator guide](EVALUATOR_GUIDE.md) · [Expected results](RESULTS_EXPECTATIONS.md) · [Submission checklist](SUBMISSION.md)

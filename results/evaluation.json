@@ -2,9 +2,9 @@
   "protocol": "Four public development fixtures compared with the supplied oracle, plus isolated behavior checks on copies of CLM-SYN-001.",
   "command": ".venv/bin/python -m vericlaim evaluate --out results",
   "oracle": "synthetic-dataset/expected-results.json",
-  "python_version": "3.10.12",
+  "python_version": "3.14.4",
   "provenance": {
-    "base_git_commit": "ee8b7b77bb8e75ae7928d50ddba46e605c131258",
+    "base_git_commit": "885a21119225894448176590d728967bdcd09fcd",
     "working_tree_dirty": true
   },
   "passed": true,
@@ -62,13 +62,13 @@
       "rate": 1.0
     },
     "citation_resolution": {
-      "numerator": 30,
-      "denominator": 30,
+      "numerator": 35,
+      "denominator": 35,
       "rate": 1.0
     },
     "finding_support": {
-      "numerator": 7,
-      "denominator": 7,
+      "numerator": 8,
+      "denominator": 8,
       "rate": 1.0
     },
     "decisions_with_invalid_citations": {
@@ -123,9 +123,9 @@
       "false_negative_claims": []
     },
     "latency": {
-      "mean_wall_ms": 2.80865375,
-      "p95_wall_ms_nearest_rank": 3.212257,
-      "mean_process_cpu_ms": 2.79024775,
+      "mean_wall_ms": 2.88109175,
+      "p95_wall_ms_nearest_rank": 3.545005,
+      "mean_process_cpu_ms": 2.857509,
       "scope": "In-process ingestion, policy loading, decision and validation. Excludes process startup, perturbations and report writing."
     },
     "estimated_api_cost_eur_per_claim": 0
@@ -169,6 +169,8 @@
           "ev-form-estimate-amount",
           "ev-pdf-estimate-amount",
           "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-damage-left-side",
           "C-01",
           "ev-policy-deductible",
           "C-05"
@@ -179,11 +181,11 @@
         ],
         "confidence": 1.0,
         "needs_human_review": false,
-        "explanation": "The declared collision on 2026-11-17 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount and chronology checks. Eligible amount is €1,550 from the €1,850 repair estimate less the €300 policy deductible, with a minimum of €0."
+        "explanation": "The declared collision on 2026-11-17 falls within the 2026-01-01 to 2026-12-31 collision guarantee. The form and repair evidence pass the amount, chronology and location checks. 1 photo(s) show damage consistent with the declaration. Eligible amount is €1,550 from the €1,850 repair estimate less the €300 policy deductible, with a minimum of €0."
       },
       "citation_audit": {
-        "citations_total": 13,
-        "citations_resolved": 13,
+        "citations_total": 15,
+        "citations_resolved": 15,
         "findings_total": 2,
         "findings_supported": 2,
         "issues": []
@@ -226,8 +228,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 3.024102,
-      "cpu_ms": 2.942055
+      "wall_ms": 3.545005,
+      "cpu_ms": 3.448384
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -253,20 +255,24 @@
         "calculation": null,
         "citations": [
           "ev-pdf-estimate-document",
-          "C-03"
+          "C-03",
+          "ev-form-incident-description",
+          "ev-image-damage-front-bumper",
+          "C-01"
         ],
         "clause_ids": [
-          "C-03"
+          "C-03",
+          "C-01"
         ],
         "confidence": 0.0,
         "needs_human_review": true,
-        "explanation": "Coverage and fraud risk require review. No repair document is listed in the form."
+        "explanation": "Coverage and fraud risk require review. No repair document is listed in the form. No supplied photo shows the declared damage. Absence in a photo does not prove fraud; a reviewer must confirm the damage."
       },
       "citation_audit": {
-        "citations_total": 2,
-        "citations_resolved": 2,
-        "findings_total": 1,
-        "findings_supported": 1,
+        "citations_total": 5,
+        "citations_resolved": 5,
+        "findings_total": 2,
+        "findings_supported": 2,
         "issues": []
       },
       "extraction_checks": [
@@ -307,8 +313,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 3.212257,
-      "cpu_ms": 3.2183
+      "wall_ms": 2.248766,
+      "cpu_ms": 2.24958
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -414,8 +420,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.614753,
-      "cpu_ms": 2.616311
+      "wall_ms": 3.363591,
+      "cpu_ms": 3.364362
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -501,8 +507,8 @@
           "passed": true
         }
       ],
-      "wall_ms": 2.383503,
-      "cpu_ms": 2.384325
+      "wall_ms": 2.367005,
+      "cpu_ms": 2.36771
     }
   ],
   "perturbations": [
@@ -527,7 +533,7 @@
         "only_repair_amount_evidence_changed": true
       },
       "passed": true,
-      "elapsed_ms": 2.169
+      "elapsed_ms": 3.177
     },
     {
       "id": "FORM_KEY_ORDER",
@@ -551,6 +557,8 @@
           "ev-form-estimate-amount",
           "ev-pdf-estimate-amount",
           "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-damage-left-side",
           "C-01",
           "ev-policy-deductible",
           "C-05"
@@ -576,13 +584,15 @@
           "ev-form-estimate-amount",
           "ev-pdf-estimate-amount",
           "ev-pdf-estimate-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-damage-left-side",
           "C-01",
           "ev-policy-deductible",
           "C-05"
         ]
       },
       "passed": true,
-      "elapsed_ms": 6.336
+      "elapsed_ms": 5.66
     },
     {
       "id": "MISSING_ESTIMATE",
@@ -607,7 +617,7 @@
         "document_status": "missing"
       },
       "passed": true,
-      "elapsed_ms": 2.185
+      "elapsed_ms": 2.435
     },
     {
       "id": "MATERIAL_CONTRADICTION",
@@ -640,7 +650,7 @@
         "values_explained": true
       },
       "passed": true,
-      "elapsed_ms": 5.324
+      "elapsed_ms": 5.606
     },
     {
       "id": "MISSING_CITATION",
@@ -655,7 +665,7 @@
         "unknown_id_reported": true
       },
       "passed": true,
-      "elapsed_ms": 4.098
+      "elapsed_ms": 4.336
     },
     {
       "id": "WRONG_CLAUSE",
@@ -672,7 +682,7 @@
         "collision_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 4.374
+      "elapsed_ms": 4.548
     },
     {
       "id": "ARBITER_STORE_ONLY",
@@ -687,7 +697,7 @@
         "eligible_amount_eur": 1550
       },
       "passed": true,
-      "elapsed_ms": 7.467
+      "elapsed_ms": 5.678
     },
     {
       "id": "SCHEMA_FAILURE",
@@ -700,7 +710,7 @@
         "field_reported": true
       },
       "passed": true,
-      "elapsed_ms": 1.379
+      "elapsed_ms": 1.392
     },
     {
       "id": "MALFORMED_ESTIMATE",
@@ -725,7 +735,7 @@
         "document_status": "malformed"
       },
       "passed": true,
-      "elapsed_ms": 6.177
+      "elapsed_ms": 2.669
     },
     {
       "id": "UNREADABLE_ESTIMATE",
@@ -750,7 +760,7 @@
         "document_status": "unreadable"
       },
       "passed": true,
-      "elapsed_ms": 2.932
+      "elapsed_ms": 2.383
     },
     {
       "id": "WRONG_CLAUSE_WORDING",
@@ -763,7 +773,7 @@
         "deductible_finding_rejected": true
       },
       "passed": true,
-      "elapsed_ms": 5.705
+      "elapsed_ms": 2.907
     },
     {
       "id": "CONTRADICTORY_INCIDENT_DESCRIPTION",
@@ -782,7 +792,7 @@
         "conflict_explained": true
       },
       "passed": true,
-      "elapsed_ms": 3.942
+      "elapsed_ms": 2.886
     },
     {
       "id": "UNSUPPORTED_POLICY_WORDING",
@@ -801,7 +811,7 @@
         "rejected_clause_reported": true
       },
       "passed": true,
-      "elapsed_ms": 10.738
+      "elapsed_ms": 6.067
     },
     {
       "id": "UNKNOWN_MECHANICAL_POLICY",
@@ -818,12 +828,201 @@
         "policy_id_cited": true
       },
       "passed": true,
-      "elapsed_ms": 4.878
+      "elapsed_ms": 2.603
+    },
+    {
+      "id": "PDF_TEXT_ESTIMATE",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_amount_eur": 1550,
+        "amount_source": "sample-claim/repair-estimate.pdf#p1-L5",
+        "document_status": "ok",
+        "extraction": "pdf_text_layer"
+      },
+      "observed": {
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_amount_eur": 1550,
+        "extraction": "pdf_text_layer",
+        "amount_source": "sample-claim/repair-estimate.pdf#p1-L5",
+        "document_status": "ok"
+      },
+      "passed": true,
+      "elapsed_ms": 58.584
+    },
+    {
+      "id": "SCANNED_PDF_ESTIMATE",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_amount_eur": 1550,
+        "amount_source": "sample-claim/repair-estimate.pdf#p1-L5",
+        "document_status": "ok",
+        "extraction": "ocr"
+      },
+      "observed": {
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_amount_eur": 1550,
+        "extraction": "ocr",
+        "amount_source": "sample-claim/repair-estimate.pdf#p1-L5",
+        "document_status": "ok"
+      },
+      "passed": true,
+      "elapsed_ms": 1767.767
+    },
+    {
+      "id": "PHOTO_NO_DAMAGE",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "eligible_amount_eur": null,
+        "rule": "photo_damage_unconfirmed",
+        "photo_cited": true
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "eligible_amount_eur": null,
+        "rule": "photo_damage_unconfirmed",
+        "photo_cited": true
+      },
+      "passed": true,
+      "elapsed_ms": 3.581
+    },
+    {
+      "id": "PHOTO_LOCATION_CONFLICT",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.7,
+        "signals": [
+          "photo_location_mismatch",
+          "estimate_location_mismatch"
+        ],
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.7,
+        "clause_ids": [
+          "C-01",
+          "C-04"
+        ],
+        "signals": [
+          "photo_location_mismatch",
+          "estimate_location_mismatch"
+        ]
+      },
+      "passed": true,
+      "elapsed_ms": 3.628
+    },
+    {
+      "id": "SINGLE_LOCATION_SIGNAL",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.35,
+        "signals": [
+          "estimate_location_mismatch"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.35,
+        "signals": [
+          "estimate_location_mismatch"
+        ]
+      },
+      "passed": true,
+      "elapsed_ms": 3.16
+    },
+    {
+      "id": "MISSING_PHOTO",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "rule": "photo_evidence_review"
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "rule": "photo_evidence_review"
+      },
+      "passed": true,
+      "elapsed_ms": 3.236
+    },
+    {
+      "id": "MODEL_UNAVAILABLE",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "photo_status": "model_unavailable"
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "photo_status": "model_unavailable"
+      },
+      "passed": true,
+      "elapsed_ms": 834.324
+    },
+    {
+      "id": "CORRUPT_PHOTO",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "photo_rejected": true
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "photo_rejected": true
+      },
+      "passed": true,
+      "elapsed_ms": 107.395
     }
   ],
+  "multimodal": {
+    "damage_model": {
+      "path": "models/vehide-yolov8s.pt",
+      "available": true
+    },
+    "ocr_available": true,
+    "detector_validation": {
+      "dataset": "VehiDE official validation split (not used for training)",
+      "images": 2324,
+      "model": "yolov8s.pt",
+      "mAP50": 0.46570542230868794,
+      "mAP50_95": 0.278114024562029,
+      "precision": 0.546591924300896,
+      "recall": 0.4690496618357341,
+      "per_class_mAP50": {
+        "scratch": 0.28595566404510053,
+        "dent": 0.2509337871000691,
+        "crack": 0.29222845348828674,
+        "broken_light": 0.5248587457725583,
+        "missing_part": 0.6365128629574519,
+        "puncture": 0.48446501744603127,
+        "broken_glass": 0.7849834253513178
+      },
+      "gpu_inference_ms_per_image": 21.79671631396642
+    },
+    "degradation": "A missing, unreadable or unanalysable photo or document, a missing model or a missing OCR engine produces a non-ok evidence status; the claim is routed to human review, never decided on it."
+  },
   "unavailable_metrics": [
     "Independent holdout accuracy",
     "Confirmed-fraud precision, recall and F1",
-    "Image/PDF OCR extraction and model availability metrics"
+    "Photo-level damage accuracy on real claims (the detector is measured on VehiDE only)"
   ]
 }

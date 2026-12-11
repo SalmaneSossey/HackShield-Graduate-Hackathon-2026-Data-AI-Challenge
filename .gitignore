@@ -13,3 +13,14 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# VehiDE dataset (downloaded locally, never committed)
+data/vehide/*
+!data/vehide/README.md
+
+# Kaggle training outputs (weights, VehiDE sample photos, logs)
+training/vehide_yolo/output/
+training/vehide_yolo/output_v5/
+
+# Kaggle kernel metadata holds the personal Kaggle username
+training/*/kernel-metadata.json

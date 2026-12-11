@@ -112,3 +112,71 @@ class BehavioralTests(unittest.TestCase):
 
     def test_unknown_mechanical_policy(self):
         self.assert_check("UNKNOWN_MECHANICAL_POLICY")
+
+    def test_pdf_text_estimate(self):
+        self.assert_check("PDF_TEXT_ESTIMATE")
+
+    def test_scanned_pdf_estimate(self):
+        self.assert_check("SCANNED_PDF_ESTIMATE")
+
+    def test_photo_no_damage(self):
+        self.assert_check("PHOTO_NO_DAMAGE")
+
+    def test_photo_location_conflict(self):
+        self.assert_check("PHOTO_LOCATION_CONFLICT")
+
+    def test_single_location_signal(self):
+        self.assert_check("SINGLE_LOCATION_SIGNAL")
+
+    def test_missing_photo(self):
+        self.assert_check("MISSING_PHOTO")
+
+    def test_model_unavailable(self):
+        self.assert_check("MODEL_UNAVAILABLE")
+
+    def test_corrupt_photo(self):
+        self.assert_check("CORRUPT_PHOTO")
+
+
+class ReaderTests(unittest.TestCase):
+    def test_amount_formats(self):
+        from vericlaim.documents import parse_amount
+        for text, expected in (("1850 EUR", 1850), ("1 850,00 €", 1850), ("€1,850.00", 1850),
+                               ("1.850,49 EUR", 1850), ("1850,50", 1851), ("unknown EUR", None)):
+            with self.subTest(text=text):
+                self.assertEqual(parse_amount(text), expected)
+
+    def test_date_formats(self):
+        from vericlaim.documents import parse_date
+        self.assertEqual(parse_date("2026-11-18"), "2026-11-18")
+        self.assertEqual(parse_date("18/11/2026"), "2026-11-18")
+        self.assertEqual(parse_date("31/02/2026"), None)
+
+    def test_tax_inclusive_total_wins(self):
+        from vericlaim.documents import extract_fields
+        lines = [("x#L1", "Total HT: 1 541,67 EUR", 1.0), ("x#L2", "Total TTC: 1 850,00 EUR", 1.0)]
+        self.assertEqual(extract_fields(lines)["amount"]["value"], 1850)
+        self.assertEqual(extract_fields(lines)["amount"]["ref"], "x#L2")
+
+    def test_zones(self):
+        from vericlaim.zones import compatible, zones_in
+        self.assertEqual(zones_in("aile avant gauche et portière avant gauche"), ["front", "left", "side"])
+        self.assertEqual(zones_in("Engine failure without a collision."), [])
+        self.assertTrue(compatible(["side"], ["front", "left", "side"]))
+        self.assertFalse(compatible(["rear"], ["front", "left", "side"]))
+        self.assertFalse(compatible(["left", "side"], ["right", "side"]))
+
+
+class ReviewScreenTests(unittest.TestCase):
+    def test_review_pages(self):
+        from vericlaim.review import build
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            results = dict(build(out, DATA_ROOT))
+            self.assertEqual(results["CLM-SYN-003"]["route"], "fraud_review")
+            page = (out / "CLM-SYN-003.html").read_text(encoding="utf-8")
+            self.assertIn("material_amount_mismatch", page)
+            self.assertIn('id="ev-pdf-estimate-amount"', page)
+            self.assertIn("Save review as JSON", page)
+            self.assertNotIn("Save review as JSON", (out / "CLM-SYN-001.html").read_text(encoding="utf-8"))
+            self.assertTrue((out / "index.html").is_file())

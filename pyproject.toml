@@ -6,7 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "argonath-vericlaim"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["jsonschema==4.25.1"]
+dependencies = ["jsonschema==4.25.1", "pypdf>=5", "pillow>=10.1"]
+
+[project.optional-dependencies]
+# Photo damage detector (YOLOv8s on VehiDE) and OCR for scanned documents.
+# Without them, photos and scans get an explicit "model_unavailable"/"ocr_unavailable"
+# status and the claim goes to human review.
+multimodal = ["ultralytics>=8.3", "pypdfium2>=4", "rapidocr>=3"]
 
 [tool.setuptools]
 packages = ["vericlaim"]
