@@ -73,6 +73,7 @@ def _run_case(label, data_root):
         store = ingest(claim_id, data_root)
         stage = "decision"
         decision = decide(store)
+        record["_store"] = store
     except VeriClaimError as exc:
         record["error"] = {"stage": stage, "code": exc.code, "message": str(exc)}
     record["wall_ms"] = (perf_counter_ns() - start_wall) / 1_000_000
@@ -92,6 +93,20 @@ def _run_case(label, data_root):
             and all(check["passed"] for check in record["extraction_checks"])
         )
     return record, decision
+
+
+def _retrieval_recall(runs):
+    """Share of the oracle's required clauses that BM25 retrieval ranks in the top 3."""
+    from .outputs import retrieve_clauses
+    hits = total = 0
+    for case, store in runs:
+        if store is None:
+            continue
+        top = {row["clause_id"] for row in retrieve_clauses(store) if row["top_k"]}
+        for clause in case["expected"]["required_citations"]:
+            total += 1
+            hits += clause in top
+    return _ratio(hits, total)
 
 
 def _fraud_metrics(cases):
@@ -184,6 +199,7 @@ def evaluate(data_root, out, holdout=False):
     if not labels:
         raise VeriClaimError("The evaluation oracle must contain labeled claims")
     runs = [_run_case(label, data_root) for label in labels]
+    stores = [(case, case.pop("_store", None)) for case, _ in runs]
     cases = [case for case, _ in runs]
     perturbations = []
     for check_id in ([] if holdout else CHECKS):
@@ -209,7 +225,7 @@ def evaluate(data_root, out, holdout=False):
         "python_version": platform.python_version(),
         "provenance": _provenance(),
         "passed": all(row["passed"] for row in [*cases, *perturbations]),
-        "metrics": _summary(cases),
+        "metrics": {**_summary(cases), "clause_retrieval_top3_recall": _retrieval_recall(stores)},
         "cases": cases,
         "perturbations": perturbations,
         "multimodal": _multimodal(),

@@ -48,7 +48,12 @@ def main(argv=None):
             exit_status = 0 if report["passed"] else 1
         else:
             store = ingest(args.claim_id, args.data_root)
-            result = store if args.command == "ingest" else decide(store)
+            if args.command == "ingest":
+                result = store
+            else:
+                from .outputs import build_outputs
+                result = decide(store)
+                result = {**result, "outputs": build_outputs(result, store)}
     except VeriClaimError as exc:
         error = {"error": exc.code, "message": str(exc)}
         if isinstance(exc, CitationError):
