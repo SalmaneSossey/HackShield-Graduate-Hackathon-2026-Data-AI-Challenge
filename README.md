@@ -5,7 +5,7 @@ AXA HackShield Graduate Hackathon 2026, Data & AI challenge.
 
 **Live demo:** https://vericlaim-argonath.vercel.app · **Report:** [results/report](results/report/Argonath_VeriClaim_AXA_Research_Report.pdf)
 
-![Inspection bench](docs/screenshots/01-voice-statement.png)
+![Inspection bench](docs/screenshots/demo.png)
 
 VeriClaim reads a claim file (form, repair estimate as text, PDF or scan, damage photos, a voice statement in French, English, Darija or Amazigh) and returns **covered**, **not covered**, **human review** or **fraud review**, with cited evidence, contract clauses, an explainable fraud score and a draft letter. Models only extract evidence; deterministic rules decide from that evidence alone, and an audit rejects any decision with an invalid citation.
 
