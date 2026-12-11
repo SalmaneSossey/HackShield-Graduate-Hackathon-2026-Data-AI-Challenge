@@ -1,0 +1,11 @@
+[
+  {
+    "policy_id": "DEMO-POL-01",
+    "coverage": [
+      "collision_damage"
+    ],
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "deductible_eur": 250
+  }
+]

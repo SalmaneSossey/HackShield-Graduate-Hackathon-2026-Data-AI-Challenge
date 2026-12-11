@@ -180,6 +180,15 @@ def _labelled(lines, labels, exclude=None):
                 hits.append((ref, value, confidence))
             elif not value and label.startswith(wanted + " "):          # OCR dropped the colon
                 hits.append((ref, next(text for r, text, _ in lines if r == ref)[len(wanted):].strip(" :"), confidence))
+        if not hits:
+            # Two-column layouts (scans, letterheads) put a labelled field after other text on the same
+            # line, e.g. "Tel 0522 00 00 00   Date du devis: 18/11/2026". Accept "<label>:" mid-line.
+            pattern = re.compile(rf"(?:^|\s){re.escape(wanted)}\s*:\s*(.+)$")
+            for ref, text, confidence in lines:
+                match = pattern.search(_plain(text))
+                if match:
+                    value = text[len(text) - len(match[1]):].strip()
+                    hits.append((ref, value, confidence))
         if hits:
             return wanted, hits
     return None, []

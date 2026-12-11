@@ -51,11 +51,11 @@ WHISPER_LANGUAGE = {"fra": "french", "eng": "english"}
 # Darija is matched in Arabic script (model output) and common Latin spellings; Amazigh in the
 # Latin orthography of the MMS Tachelhit/Kabyle adapters. Matching is on accent-free lower case.
 LEXICON = {
-    "front": ["avant", "front", "capot", "pare-choc", "pare-chocs", "bumper", "hood",
+    "front": ["avant", "front", "capot", "hood", "windscreen", "windshield", "pare-brise",
               "قدام", "القدام", "لقدام", "لافان", "الفون", "قدامية", "qddam", "lqddam", "lavan",
               "zzat", "ghzzat", "sdat"],
-    "rear": ["arriere", "rear", "back", "coffre", "trunk",
-             "اللور", "لور", "لورا", "الور", "اللور", "اللورانية", "lor", "lour", "lorr",
+    "rear": ["arriere", "rear", "back", "coffre", "trunk", "tailgate", "hayon",
+             "اللور", "لور", "الور", "lor", "lour", "lorr",
              "dffir", "deffir", "tadffirt", "ddeffir"],
     "left": ["gauche", "left", "اليسر", "ليسر", "ليسار", "اليسار", "lisr", "lisar", "zelmad", "azelmad", "tazelmat"],
     "right": ["droite", "droit", "right", "اليمن", "ليمن", "اليمين", "ليمين", "limn", "limen", "afasi", "tafasit", "ayfus"],
@@ -64,11 +64,12 @@ LEXICON = {
              "tawwurt", "tiwwura", "imi"],
 }
 COLLISION = ["collision", "accident", "choc", "heurte", "percute", "accroche", "crash", "hit", "bumped", "collided",
-             "ضربني", "ضربات", "ضرب", "ضربتو", "ضربتها", "صدمني", "صدمات", "صدم", "تصادم", "كسيدة", "لاكسيدة", "كسيدا",
-             "دقني", "دقات", "drbni", "drbat", "sdmni", "ksida", "laksida",
+             "reversed into", "ran into", "rammed",
+             "ضرب", "صدم", "تصادم", "اصطدام", "اصطضام", "كسيد", "لاكسيد", "دقني", "دقات", "drbni", "drbat", "sdmni", "ksida", "laksida",
              "yut", "iwwt", "ikkat", "tamsibt", "laksida"]
 DENIAL = ["sans collision", "pas de collision", "aucune collision", "pas d'accident", "no collision", "without a collision",
-          "didn't hit", "did not hit", "ماكانش", "ما كانش", "ماضربني", "ما ضربني", "ماكاينش", "بلا ما يضرب", "makansh",
+          "didn't hit", "did not hit", "wasn't any collision", "was no collision", "no accident",
+          "ماكانش", "ما كانش", "ماضرب", "ما ضرب", "ماكاينش", "ما كاينش", "بلا ما يضرب", "makansh",
           "ur illi", "ur iyyut", "ur iwwit"]
 THEFT = ["vol", "vole", "volee", "stolen", "theft", "سرقو", "سرقات", "سرقة", "تسرقات", "تسرق", "sr9o", "sriqa", "ikr", "takrit"]
 MECHANICAL = ["panne", "moteur", "boite de vitesse", "engine", "gearbox", "broke down", "breakdown",
@@ -80,8 +81,19 @@ MONTHS = {"janvier": 1, "january": 1, "fevrier": 2, "february": 2, "mars": 3, "m
           "يونيو": 6, "يوليوز": 7, "غشت": 8, "شتنبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نونبر": 11, "دجنبر": 12}
 
 
+ARABIC = re.compile(r"[\u0600-\u06FF]")
+
+
 def _has(text, words):
-    return [word for word in words if re.search(rf"(?<!\w){re.escape(_plain(word))}(?!\w)", text)]
+    """Whole-word match; Arabic-script words match anywhere in a word (ضرب → ضربني, الطوموبيلضربن),
+    because Darija attaches pronouns and the speech model often merges or clips words."""
+    found = []
+    for word in words:
+        plain = re.escape(_plain(word))
+        pattern = plain if ARABIC.search(word) else rf"(?<!\w){plain}(?!\w)"
+        if re.search(pattern, text):
+            found.append(word)
+    return found
 
 
 def extract_facts(transcript):
